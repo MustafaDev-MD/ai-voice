@@ -1,0 +1,17 @@
+---
+title: Voxa Voice Demo
+emoji: 🎙️
+colorFrom: purple
+colorTo: blue
+sdk: static
+app_file: index.html
+pinned: false
+short_description: Talk or type with six on-device voices
+---
+# Voxa Voice Demo
+
+Use **Try voices** to preview six voices without an API key. For chat, choose a device model or use your own Gemini or Vapi credentials. Device models use llama.cpp in your browser and require a one-time download of about 800 MB to 1.1 GB. No personal database is connected. Conversations stay in your current browser profile. Clear them in History on shared devices. Provider keys are held in the tab until reload. Selected cloud providers may receive your conversation and relevant memories, and browser dictation may use an online service. Provider limits and costs apply.
+
+For Vapi use only a public client key for this demo's origin. Never enter a private Vapi key. A public key restricted to this public origin can be used by anyone who knows that key. Prefer the key-free device voices on shared computers.
+
+This is a non-commercial demo. US voices use [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) under Apache 2.0 and [Piper](https://huggingface.co/rhasspy/piper-voices). Maya is a mix of three Kokoro styles. Priyamvada uses [AI4Bharat](https://github.com/AI4Bharat/indicnlp_corpus) data under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Its sample is offered under that same license. Model attribution is included in the engines folder. Browser inference uses [wllama](https://github.com/ngxson/wllama), [ONNX Runtime](https://github.com/microsoft/onnxruntime) and [Piper WASM](https://github.com/diffusion-studio/piper-wasm).

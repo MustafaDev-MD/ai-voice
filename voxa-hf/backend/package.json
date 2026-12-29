@@ -1,0 +1,1 @@
+{"name":"voxa-sync","type":"module","private":true,"dependencies":{"@neon/functions":"^0.12.2","jose":"^6.3.1","pg":"^8.23.1"}}

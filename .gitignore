@@ -1,0 +1,12 @@
+node_modules/
+runtime/
+dist/
+data/
+.env*
+*.log
+*.sqlite*
+.qa/
+voxa-hf/dist-demo/
+voxa-hf/public/engines/
+voxa-hf/public/samples/
+__pycache__/

@@ -1,0 +1,129 @@
+import { useEffect, useRef, useState } from 'react'
+import { Play, Square, Check } from 'lucide-react'
+import { Dialog } from './Settings'
+import { localNames, localVoice, type Config } from './shared'
+const tones: Record<string, string> = {
+  maya: 'Warm',
+  amy: 'Clear',
+  heart: 'Gentle',
+  bella: 'Bright',
+  sarah: 'Relaxed',
+  priyamvada: 'Hindi',
+}
+export function VoiceGallery({
+  cfg,
+  close,
+  save,
+}: {
+  cfg: Config
+  close: () => void
+  save: (p: object) => Promise<void>
+}) {
+  const [selected, choose] = useState(localVoice(cfg) in localNames ? localVoice(cfg) : 'maya')
+  const [playing, play] = useState('')
+  const [busy, wait] = useState(false)
+  const [error, warn] = useState('')
+  const player = useRef<HTMLAudioElement | null>(null)
+  function stop() {
+    player.current?.pause()
+    player.current = null
+    play('')
+  }
+  useEffect(
+    () => () => {
+      player.current?.pause()
+    },
+    [],
+  )
+  async function hear(id: string) {
+    stop()
+    choose(id)
+    warn('')
+    if (id === playing) return
+    const clip = (player.current = new Audio('/samples/' + id + '.wav'))
+    clip.onended = () => {
+      if (player.current === clip) stop()
+    }
+    play(id)
+    try {
+      await clip.play()
+    } catch {
+      if (player.current === clip) {
+        stop()
+        warn('Could not play the preview. Please try again.')
+      }
+    }
+  }
+  async function apply() {
+    stop()
+    wait(true)
+    try {
+      await save({
+        geminiPlayback: selected,
+        deviceVoice: 'voxa:' + selected,
+        ...(selected === 'priyamvada'
+          ? { language: 'Hindi' }
+          : cfg.language === 'Hindi'
+            ? { language: 'English' }
+            : {}),
+      })
+      close()
+    } catch {
+      warn('Could not save this voice.')
+      wait(false)
+    }
+  }
+  return (
+    <Dialog title="Try voices" close={close}>
+      <div className="settingsBody">
+        <p className="help">
+          Tap a voice to hear a sample. All six work with Gemini and the on-device models.
+        </p>
+        <div className="voice-list">
+          {Object.entries(localNames).map(([id, name]) => (
+            <button
+              key={id}
+              disabled={busy}
+              className={'voice-tile ' + (selected === id ? 'selected' : '')}
+              aria-pressed={selected === id}
+              onClick={() => hear(id)}
+            >
+              <span className="voice-play">
+                {playing === id ? (
+                  <Square size={15} fill="currentColor" />
+                ) : (
+                  <Play size={16} fill="currentColor" />
+                )}
+              </span>
+              <span>
+                <strong>{name}</strong>
+                <small>
+                  {tones[id]}
+                  {id === 'priyamvada' ? '' : ' · US'}
+                </small>
+              </span>
+              {selected === id && <Check size={15} />}
+            </button>
+          ))}
+        </div>
+        <p className="help">
+          Samples need no key. Live speech downloads a voice model on first use. Choosing Priyamvada also
+          selects Hindi.
+        </p>
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+      </div>
+      <div className="actions">
+        <button className="secondary" onClick={close}>
+          Cancel
+        </button>
+        <button className="primary" disabled={busy} onClick={apply}>
+          Use {localNames[selected]}
+        </button>
+      </div>
+    </Dialog>
+  )
+}
