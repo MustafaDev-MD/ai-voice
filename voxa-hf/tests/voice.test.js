@@ -138,6 +138,25 @@ test('All 16 demo clips exceed 30 seconds with audio through the end and private
   }
   assert.equal(samples.size, 16)
 })
+test('The demo pairs the four situations with audible changes in expression', async () => {
+  const scenes = JSON.parse(
+    await readFile(new URL('../demo-samples/river-scenes.json', import.meta.url), 'utf8'),
+  )
+  const wav = await readFile(new URL('../dist-demo/samples/river-expressive.wav', import.meta.url))
+  const rate = wav.readUInt32LE(24)
+  const pcm = new Int16Array(wav.buffer, wav.byteOffset + 44, (wav.length - 44) / 2)
+  assert.equal(scenes.length, 4)
+  assert.equal(scenes[0].at, 0)
+  const dB = scenes.map(({ text, at }, i) => {
+    assert.ok(text.length > 0)
+    const end = scenes[i + 1]?.at ?? pcm.length / rate
+    assert.ok(end - at > 2)
+    const segment = pcm.subarray(Math.round(at * rate), Math.round(end * rate))
+    assert.ok(segment.every((v) => Math.abs(v) < 32767))
+    return 10 * Math.log10(segment.reduce((energy, v) => energy + v * v, 0) / segment.length)
+  })
+  assert.ok(dB[0] > dB[2] + 3 && dB[1] > dB[2] + 4)
+})
 test('Original River keeps the exact sample and style, and the expressive option reuses its model', async () => {
   const digest = async (path) =>
     createHash('sha256')

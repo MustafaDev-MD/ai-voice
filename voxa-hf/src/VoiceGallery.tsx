@@ -4,6 +4,7 @@ import { Dialog } from './Settings'
 import { extendedPreview, previewDuration, localNames, localVoice, type Config } from './shared'
 import { demoVoices, isDemoVoice } from './demo-voices.ts'
 import { expressive } from './delivery.ts'
+import scenes from '../demo-samples/river-scenes.json'
 const gallery = Object.entries(localNames)
 const featured = [expressive, 'river', 'kristin']
 const rank = (id: string) => (featured.includes(id) ? featured.indexOf(id) : featured.length)
@@ -30,6 +31,7 @@ export function VoiceGallery({
 }) {
   const [selected, choose] = useState(localVoice(cfg) in localNames ? localVoice(cfg) : 'maya')
   const [playing, play] = useState('')
+  const [situation, setSituation] = useState('')
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
   const player = useRef<HTMLAudioElement | null>(null)
@@ -37,6 +39,7 @@ export function VoiceGallery({
     player.current?.pause()
     player.current = null
     play('')
+    setSituation('')
   }
   useEffect(
     () => () => {
@@ -50,6 +53,14 @@ export function VoiceGallery({
     warn('')
     if (id === playing) return
     const clip = (player.current = new Audio(extendedPreview(id) || '/samples/' + id + '.wav'))
+    if (id === expressive) {
+      setSituation(scenes[0].text)
+      clip.ontimeupdate = () => {
+        if (player.current !== clip) return
+        const cue = scenes.filter((scene) => scene.at <= clip.currentTime).at(-1)
+        if (cue) setSituation(cue.text)
+      }
+    }
     clip.onended = () => {
       if (player.current === clip) stop()
     }
@@ -111,7 +122,7 @@ export function VoiceGallery({
                 <strong>{name}</strong>
                 <small>
                   {id === expressive
-                    ? 'Tone follows the conversation'
+                    ? 'Adapts to what you say'
                     : isDemoVoice(id)
                       ? demoVoices[id].tone
                       : tones[id]}
@@ -126,6 +137,11 @@ export function VoiceGallery({
                 )}
                 {previewDuration(id) > 0 && <span className="voice-duration">{previewDuration(id)}s</span>}
               </span>
+              {id === expressive && situation && (
+                <span className="voice-situation" aria-live="polite">
+                  <span>You</span> “{situation}”
+                </span>
+              )}
             </button>
           ))}
         </div>

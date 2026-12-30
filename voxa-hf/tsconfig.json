@@ -3,6 +3,7 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "lib": ["DOM", "ES2022", "DOM.Iterable"],
     "jsx": "react-jsx",

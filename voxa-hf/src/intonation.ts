@@ -45,6 +45,7 @@ const clamp = (x: number) => Math.max(0, Math.min(1, x))
 // Time-domain pitch-synchronous overlap-add. Move whole glottal periods while keeping
 // the original vocal tract timbre, consonants and total word lengths.
 export function intonate(x: Float32Array, plan: Delivery) {
+  if (plan.mood === 'neutral') return x
   const periods = pitchPeriods(x)
   const first = periods.findIndex((p) => p > 0) * hop
   if (first < 0) return x
@@ -99,26 +100,45 @@ export function intonate(x: Float32Array, plan: Delivery) {
       }
       const lift = plan.accent * bell((dest - focus) / width)
       const end = clamp((dest - (first + span - tail)) / tail)
-      const semitones = Math.max(-2, Math.min(3, plan.base + lift + plan.end * end * end))
+      // The onset follows the intent: a fast warning, an upward reaction or a softer landing.
+      const time = clamp((dest - first) / span)
+      const onset = plan.mood === 'urgent' ? 1.35 : plan.mood === 'surprised' ? 1.65 : 0
+      const arc =
+        plan.mood === 'happy' ? 0.8 * Math.sin(time * Math.PI) : plan.mood === 'concerned' ? -0.55 * time : 0
+      const semitones = Math.max(
+        -2.4,
+        Math.min(3.3, plan.base + onset * (1 - time) ** 4 + arc + lift + plan.end * end * end),
+      )
       dest += periodAt(dest) * 2 ** (-semitones / 12)
     }
   }
   let peak = 0
   for (let i = 0; i < x.length; i++) {
     const v = weights[i] > 0.001 ? out[i] / weights[i] : x[i]
-    const emphasis = 1 + 0.105 * plan.accent * bell((i - focus) / width)
-    out[i] = v * plan.level * emphasis
+    const emphasis = 1 + 0.16 * plan.accent * bell((i - focus) / width)
+    const time = clamp((i - first) / span)
+    const shape =
+      plan.mood === 'gentle' || plan.mood === 'concerned'
+        ? 1 - 0.21 * time
+        : plan.mood === 'urgent'
+          ? 1.12 - 0.14 * time
+          : plan.mood === 'happy'
+            ? 0.96 + 0.12 * Math.sin(time * Math.PI)
+            : 1
+    out[i] = v * plan.level * emphasis * shape
     peak = Math.max(peak, Math.abs(out[i]))
   }
   if (peak > 0.96) {
     for (let i = 0; i < out.length; i++) out[i] *= 0.96 / peak
   }
-  // Account for the model's own sentence padding. Never trim the spoken tail.
-  let end = out.length
-  while (end && Math.abs(out[end - 1]) < 0.0006) end--
-  const padded = end + Math.round(plan.pause * 24)
-  if (padded <= out.length) return out
-  const result = new Float32Array(padded)
-  result.set(out)
+  // Replace only sustained, near-silent model padding. Retain the full consonant tail.
+  let begin = 0,
+    end = out.length
+  while (begin < first && Math.abs(out[begin]) < 0.0004) begin++
+  while (end > last * hop && Math.abs(out[end - 1]) < 0.0004) end--
+  begin = Math.max(0, begin - 1200)
+  const spoken = out.subarray(begin, Math.min(out.length, end + 1920))
+  const result = new Float32Array(end - begin + Math.max(1920, Math.round(plan.pause * 24)))
+  result.set(spoken)
   return result
 }

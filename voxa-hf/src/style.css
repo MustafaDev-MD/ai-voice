@@ -78,6 +78,21 @@
 }
 .voice-list .expressive {
   grid-column: 1 / -1;
+  flex-wrap: wrap;
+}
+.voice-situation {
+  flex-basis: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #382e52;
+  background: #fff;
+}
+.voice-situation > span {
+  color: #6643b7;
+  font-weight: 700;
+  margin-right: 4px;
 }
 .voice-tile.expressive small {
   display: block;

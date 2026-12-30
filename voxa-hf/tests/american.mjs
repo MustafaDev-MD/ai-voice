@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { demoVoices, baseVoice } from '../src/demo-voices.ts'
+import { PhraseStream } from '../src/phrases.ts'
 import { expressive, RiverTurn } from '../src/delivery.ts'
 import { KokoroTTS } from 'kokoro-js'
 import { env } from '@huggingface/transformers'
@@ -46,39 +47,53 @@ if (process.argv.includes('--expressive') || process.argv.includes('--demo-sampl
     [
       'I got the job!',
       [
-        'Wait, are you serious?',
+        'No way!',
         'You got the job!',
-        "Oh, that's amazing!",
-        "I'm so proud of you.",
-        'Did they call you this morning?',
+        "Oh my gosh, I'm so happy for you!",
+        'All those late nights finally paid off!',
+        'When do you start?',
       ],
     ],
     [
-      "I'm nervous about moving away from home.",
+      "I'm running late. My train leaves in a minute!",
+      ['Quick, grab your bag!', 'Go straight through those doors.', 'The train is on your left!'],
+    ],
+    [
+      'I lost my dog yesterday. I miss him.',
       [
-        'Oh, I hear you.',
-        'Moving away from everyone you love is a big step.',
-        "It's okay to be excited and a little scared at the same time.",
-        'Take a breath.',
-        "You don't have to figure it all out tonight.",
-        'Would it help if we made a little plan together?',
+        "Oh, I'm so sorry.",
+        'I know how much he meant to you.',
+        'That little face was the first thing you saw every morning.',
+        "It's okay to miss him.",
+        'Take your time.',
+        "I'm right here with you.",
+        "You can tell me about him whenever you're ready.",
       ],
     ],
     [
-      "Yes, and then let's celebrate!",
+      "Guess what? I'm coming home for my birthday!",
       [
-        "And when you're ready, we're celebrating!",
-        'You worked so hard for this.',
-        'So, tell me, where are we going for dinner?',
+        'Wait, are you serious?',
+        "You're coming home?",
+        "That's the best news I've heard all week!",
+        "I can't wait to see you!",
       ],
     ],
   ]
   const parts = []
+  const breaks = []
   for (const [user, lines] of turns) {
     const turn = new RiverTurn()
     turn.hear(user)
-    for (const line of lines) parts.push(await speak(expressive, line, turn.phrase(line)))
+    const stream = new PhraseStream()
+    if (parts.length) parts.push(Buffer.alloc(48000 * 0.36))
+    breaks.push(parts.reduce((sum, part) => sum + part.length, 0) / 48000)
+    for (const line of lines) {
+      for (const phrase of stream.push(line, true, expressive))
+        parts.push(await speak(expressive, phrase, turn.phrase(phrase)))
+    }
   }
+  console.log('Scene starts', breaks)
   const pcm = Buffer.concat(parts)
   assert.ok(pcm.length > 30 * 48000)
   const header = Buffer.alloc(44)
@@ -99,6 +114,11 @@ if (process.argv.includes('--expressive') || process.argv.includes('--demo-sampl
     Buffer.concat([header, pcm]),
   )
   console.log('Sample duration', pcm.length / 48000)
+  const cues = turns.map(([text], i) => ({ at: Number(breaks[i].toFixed(3)), text }))
+  await writeFile(
+    new URL('../demo-samples/river-scenes.json', import.meta.url),
+    JSON.stringify(cues, null, 2) + '\n',
+  )
 } else {
   for (const speaker of all) await speak(speaker, 'Your coffee is ready.')
 }

@@ -1,7 +1,7 @@
 // Keep inference and phonemization away from the UI and audio scheduling thread.
 import * as ort from 'onnxruntime-web/wasm'
 import { baseVoice, isDemoVoice, levelDemoVoice } from './demo-voices.ts'
-import { delivery, expressive, type Delivery } from './delivery.ts'
+import { delivery, expressive, riverStyle, type Delivery } from './delivery.ts'
 import { intonate } from './intonation.ts'
 const assets = location.origin + '/engines/'
 ort.env.wasm.numThreads = 1
@@ -24,6 +24,12 @@ let last = '',
   session: ort.InferenceSession | undefined
 let kokoro: any
 const styles = new Map<string, Float32Array>()
+async function loadStyle(id: string) {
+  if (styles.has(id)) return
+  const data = new Float32Array(await download(assets + id + '.bin'))
+  if (data.length !== 510 * 256) throw Error('Invalid style')
+  styles.set(id, data)
+}
 async function american(text: string, speaker: string, plan?: Delivery) {
   if (!kokoro) {
     const { KokoroTTS } = await import('kokoro-js')
@@ -35,16 +41,23 @@ async function american(text: string, speaker: string, plan?: Delivery) {
       device: 'wasm',
     })
   }
-  if (!styles.has(speaker)) styles.set(speaker, new Float32Array(await download(assets + speaker + '.bin')))
+  await Promise.all([
+    loadStyle(speaker),
+    // Offline use can still fall back to the cached River row with the right pace and contour.
+    ...Object.keys(plan?.rhythm ?? {}).map((id) => loadStyle(id).catch(() => {})),
+  ])
   const style = styles.get(speaker)!
-  if (style.length !== 510 * 256) throw Error('Invalid style')
   // Reuse Kokoro's own English tokenizer with the desktop voice table, including Maya.
   kokoro.generate_from_ids = async (ids: any) => {
     const start = 256 * Math.min(509, Math.max(0, ids.dims.at(-1) - 2))
     const Tensor = ids.constructor
     const out = await kokoro.model({
       input_ids: ids,
-      style: new Tensor('float32', style.slice(start, start + 256), [1, 256]),
+      style: new Tensor(
+        'float32',
+        plan ? riverStyle(style, start, plan, styles) : style.slice(start, start + 256),
+        [1, 256],
+      ),
       speed: new Tensor(
         'float32',
         [plan?.speed ?? (speaker === 'maya' ? 1.04 : speaker === 'nicole' ? 0.98 : 1)],
