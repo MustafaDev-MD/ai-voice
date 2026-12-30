@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Play, Square, Check } from 'lucide-react'
 import { Dialog } from './Settings'
-import { localNames, localVoice, type Config } from './shared'
+import { extendedPreview, localNames, localVoice, type Config } from './shared'
+import { demoVoices, isDemoVoice } from './demo-voices.ts'
+const gallery = Object.entries(localNames).sort(
+  ([a], [b]) => Number(!!extendedPreview(b)) - Number(!!extendedPreview(a)),
+)
 const tones: Record<string, string> = {
   maya: 'Warm',
   amy: 'Clear',
@@ -43,7 +47,7 @@ export function VoiceGallery({
     choose(id)
     warn('')
     if (id === playing) return
-    const clip = (player.current = new Audio('/samples/' + id + '.wav'))
+    const clip = (player.current = new Audio(extendedPreview(id) || '/samples/' + id + '.wav'))
     clip.onended = () => {
       if (player.current === clip) stop()
     }
@@ -80,10 +84,11 @@ export function VoiceGallery({
     <Dialog title="Try voices" close={close}>
       <div className="settingsBody">
         <p className="help">
-          Tap a voice to hear a sample. All {Object.keys(localNames).length} work with Gemini and the on-device models.
+          Preview all {Object.keys(localNames).length} voices without a key. Use your favorite with Gemini or
+          an on-device model.
         </p>
         <div className="voice-list">
-          {Object.entries(localNames).map(([id, name]) => (
+          {gallery.map(([id, name]) => (
             <button
               key={id}
               disabled={busy}
@@ -101,17 +106,22 @@ export function VoiceGallery({
               <span>
                 <strong>{name}</strong>
                 <small>
-                  {tones[id]}
+                  {isDemoVoice(id) ? demoVoices[id].tone : tones[id]}
                   {id === 'priyamvada' ? '' : ' · US'}
                 </small>
               </span>
-              {selected === id && <Check size={15} />}
+              {extendedPreview(id) ? (
+                <span className="voice-new">36s</span>
+              ) : selected === id ? (
+                <Check size={15} />
+              ) : (
+                isDemoVoice(id) && <span className="voice-new">New</span>
+              )}
             </button>
           ))}
         </div>
         <p className="help">
-          Samples need no key. Live speech downloads a voice model on first use. Choosing Priyamvada also
-          selects Hindi.
+          Live speech downloads a voice model on first use. Choosing Priyamvada also selects Hindi.
         </p>
         {error && (
           <p role="alert" className="error">

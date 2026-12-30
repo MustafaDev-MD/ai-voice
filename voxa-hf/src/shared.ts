@@ -1,4 +1,5 @@
 import { remote, isDemo } from './access'
+import { demoVoices } from './demo-voices.ts'
 import { models } from './brain'
 import { browserSpeech, googleSpeech } from './speech'
 export type Provider = 'gemini' | 'ollama' | 'vapi'
@@ -115,6 +116,9 @@ export async function api<T = unknown>(
 export async function speechAvailable() {
   return typeof Worker === 'function' && typeof WebAssembly !== 'undefined'
 }
+export function extendedPreview(voice: string) {
+  return isDemo && voice === 'kristin' ? '/samples/kristin.wav?v=2' : ''
+}
 export async function speechPCM(
   text: string,
   speaker: string,
@@ -126,6 +130,7 @@ export async function speechPCM(
   return browserSpeech(text, speaker, signal)
 }
 export const localNames: Record<string, string> = {
+  ...(isDemo ? Object.fromEntries(Object.entries(demoVoices).map(([id, v]) => [id, v.name])) : {}),
   maya: 'Maya',
   kristin: 'Kristin',
   amy: 'Amy',

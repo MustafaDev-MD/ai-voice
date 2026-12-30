@@ -1,3 +1,5 @@
+import { isDemoVoice } from './demo-voices.ts'
+
 // Streaming tokens often end midway through a word. Only commit a word when
 // whitespace, a clear terminator, or the provider's end-of-turn confirms it.
 export class PhraseStream {
@@ -9,7 +11,7 @@ export class PhraseStream {
   }
   push(token: string, finish = false, speaker = '') {
     // Give the conversational voices enough context for the pitch of a whole clause.
-    const connected = speaker === 'nicole' || speaker === 'sky' || speaker === 'kristin'
+    const connected = speaker === 'nicole' || speaker === 'sky' || speaker === 'kristin' || isDemoVoice(speaker)
     this.buffer += token
     const ready: string[] = []
     while (this.buffer) {

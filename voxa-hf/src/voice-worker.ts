@@ -1,5 +1,6 @@
 // Keep inference and phonemization away from the UI and audio scheduling thread.
 import * as ort from 'onnxruntime-web/wasm'
+import { isDemoVoice, levelDemoVoice } from './demo-voices.ts'
 const assets = location.origin + '/engines/'
 ort.env.wasm.numThreads = 1
 ort.env.wasm.wasmPaths = assets
@@ -46,7 +47,8 @@ async function american(text: string, speaker: string) {
     })
     return out.waveform.data as Float32Array
   }
-  if (['maya', 'nicole', 'sky'].includes(speaker)) text = text.replace(/\bVoxa\b/gi, 'Vocksa')
+  if (isDemoVoice(speaker) || ['maya', 'nicole', 'sky'].includes(speaker))
+    text = text.replace(/\bVoxa\b/gi, 'Vocksa')
   return (await kokoro.generate(text, {
     voice: 'af_heart',
   })) as Float32Array
@@ -117,6 +119,7 @@ self.onmessage = ({ data: { id, text, speaker } }) => {
       const quick = Object.hasOwn(piper, speaker)
       const audio = await (quick ? fast(text, speaker) : american(text, speaker))
       if (!audio?.length || !audio.some((v) => Math.abs(v) > 0.0006)) throw Error('Empty audio')
+      if (isDemoVoice(speaker)) levelDemoVoice(audio)
       const pcm = Int16Array.from(audio, (v) => Math.min(1, Math.max(-1, v)) * 32767)
       ;(self as any).postMessage({ id, rate: quick ? 22050 : 24000, bytes: pcm.buffer }, [pcm.buffer])
     } catch {

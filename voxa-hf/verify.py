@@ -21,16 +21,26 @@ def read(path):
 index=read('index.html')
 script=re.search(rb'src="/(assets/index-[^"]+\.js)"',index)[1].decode()
 print('Demo script:',script)
-assert (root/'dist-demo'/script).is_file()
+extras=['nova','jessica','river','alloy','aoede','kore']
 def check(path):
     result=read(path)
-    assert sha256(result).digest()==sha256((root/'dist-demo'/path).read_bytes()).digest(),path
+    # A CI bundle may have a different Vite hash than a Windows build.
+    file=root/'dist-demo'/path
+    if path!=script or file.is_file():
+        normalize = lambda data: data.replace(b'\r\n', b'\n') if path.endswith('.js') else data
+        assert sha256(normalize(result)).digest()==sha256(normalize(file.read_bytes())).digest(),path
     if path.endswith('.wav'):
         with wave.open(io.BytesIO(result),'rb') as src:
+            if path=='samples/kristin.wav':
+                assert src.getnframes() >= 30*src.getframerate()
             print(path,round(src.getnframes()/src.getframerate(),2),src.getframerate())
     elif path==script:
         assert b'voxa-voice-demo' in result and b'neon.tech' not in result and b'chatgpt.site' not in result
+        assert all(name.encode() in result for name in extras)
         print('Public bundle verified')
 with ThreadPoolExecutor(max_workers=4) as pool:
-    list(pool.map(check,[script,'capture.js','playback.js']+['samples/'+name+'.wav' for name in ['amy','heart','bella','sarah','maya','priyamvada','nicole','sky','kristin']]))
+    shared=['amy','heart','bella','sarah','maya','priyamvada','nicole','sky','kristin']
+    list(pool.map(check,[script,'capture.js','playback.js']+
+                  ['samples/'+name+'.wav' for name in shared+extras]+
+                  ['engines/'+name+'.bin' for name in extras]))
 print('All released checks passed')

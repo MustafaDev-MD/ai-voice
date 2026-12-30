@@ -3,7 +3,7 @@
 ## Internet par Voxa
 
 - [Personal Voxa](https://huggingface.co/spaces/M-Mustafa-57/voxa-personal) owner ke liye hai. Hugging Face se login karein. **Open private Voxa** se nayi tab mein sign-in complete karein. Mobile aur computer par ek hi account se Neon par saved chats aur memory milengi. Pehle ka PC database alag hai.
-- [Public demo](https://m-mustafa-57-voxa-voice-demo.static.hf.space/) login ke baghair khulta hai. **Try voices** se 9 samples turant sun sakte hain. Demo ki history aur memory us browser profile ke IndexedDB mein hain. Shared device par History clear karein. Demo keys tab reload par clear ho jaati hain.
+- [Public demo](https://m-mustafa-57-voxa-voice-demo.static.hf.space/) login ke baghair khulta hai. **Try voices** se 15 samples turant sun sakte hain. Demo ki history aur memory us browser profile ke IndexedDB mein hain. Shared device par History clear karein. Demo keys tab reload par clear ho jaati hain.
 - Online Gemma 3 1B aur Qwen3 1.7B browser mein llama.cpp se chalte hain. Pehli baar model, phir selected voice ka download hoga. Private app mein Ollama Cloud ki key bhi de sakte hain. Ismein Neon function request ko Ollama tak bhejta hai. Public demo mein on-device models ya apni Gemini aur Vapi keys use karein. Vapi origin wahi rakhein jo Settings mein dikh raha hai.
 - Gemini ki 6 female voices Ollama replies ko bhi padh sakti hain. Google ko reply text jaata hai aur Gemini TTS ka quota lagta hai. PC ka purana server chal raha ho to temporary speech key ka option milega. Naye server mein saved Gemini key bhi use hoti hai.
 - Gemini aur Vapi ka apna quota hai. First download aur free hardware par 2–3 second ki guarantee nahi hai. Online voice processing ke liye PC ka Python server nahi chahiye.
@@ -80,7 +80,7 @@ Server sirf IPv4 loopback par sunta hai. Isse public network par expose na karei
 
 ## Online release
 
-Web app ka code `voxa-hf/src` mein hai. [Public demo](https://m-mustafa-57-voxa-voice-demo.static.hf.space/) mein **Try voices** se sabhi nau samples sun sakte hain. [Kristin](https://brycebeattie.com/files/tts/) ek US narrator ki public-domain recordings par trained Piper voice hai. Nicole ka tone soft hai aur Sky ka halka hai. Dono poore phrases bolti hain. Chat history isi browser mein rehti hai.
+Web app ka code `voxa-hf/src` mein hai. [Public demo](https://m-mustafa-57-voxa-voice-demo.static.hf.space/) mein **Try voices** se sabhi 15 samples sun sakte hain. [Kristin](https://brycebeattie.com/files/tts/) ek US narrator ki public-domain recordings par trained Piper voice hai. Demo mein Nova, Jessica, River, Alloy, Aoede aur Kore ke liye **New** label hai. Nicole ka tone soft hai aur Sky ka halka hai. Dono poore phrases bolti hain. Chat history isi browser mein rehti hai.
 
 `MustafaDev-MD/ai-voice` ke `main` par push karne se [GitHub Actions](https://github.com/MustafaDev-MD/ai-voice/actions/workflows/deploy.yml) tests ke baad dono web builds alag Hugging Face Spaces par publish karta hai. Publish job OIDC use karti hai. API keys, history aur database files Git mein na daalein. Private Neon function aur database migrations alag deploy hote hain. Desktop code ke changes ke liye local build bhi chalayein.
 

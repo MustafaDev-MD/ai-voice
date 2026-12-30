@@ -1,0 +1,27 @@
+// Extra US female Kokoro styles offered only by the public demo.
+export const demoVoices = {
+  nova: { name: 'Nova', tone: 'Lively' },
+  jessica: { name: 'Jessica', tone: 'Friendly' },
+  river: { name: 'River', tone: 'Calm' },
+  alloy: { name: 'Alloy', tone: 'Balanced' },
+  aoede: { name: 'Aoede', tone: 'Airy' },
+  kore: { name: 'Kore', tone: 'Direct' },
+}
+
+export function isDemoVoice(id: string): id is keyof typeof demoVoices {
+  return Object.hasOwn(demoVoices, id)
+}
+
+// Use one gain for the whole utterance, keeping its natural variations and headroom.
+export function levelDemoVoice(audio: Float32Array) {
+  let peak = 0
+  let energy = 0
+  for (const value of audio) {
+    peak = Math.max(peak, Math.abs(value))
+    energy += value * value
+  }
+  if (!energy) return
+  const rms = Math.sqrt(energy / audio.length)
+  const gain = Math.min(2, 0.94 / peak, 0.08 / rms)
+  for (let i = 0; i < audio.length; i++) audio[i] *= gain
+}

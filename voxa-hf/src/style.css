@@ -84,6 +84,15 @@
 .voice-tile strong {
   font-size: 15px;
 }
+.voice-tile .voice-new {
+  margin-left: auto;
+  color: #6744ba;
+  background: #f1ecff;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
 .voice-play {
   background: #eeeaff;
   color: #6944dc;

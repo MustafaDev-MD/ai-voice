@@ -5,6 +5,9 @@ import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { googleSpeech } from '../src/speech.ts'
+import { demoVoices, levelDemoVoice } from '../src/demo-voices.ts'
+import { PhraseStream } from '../src/phrases.ts'
+import { PhraseStream as DesktopStream } from '../../src/phrases.ts'
 import { createHash } from 'node:crypto'
 const root = new URL('../public/', import.meta.url)
 test('Gemini TTS preserves every chunk and passes the selected voice', async () => {
@@ -33,8 +36,9 @@ test('Gemini TTS preserves every chunk and passes the selected voice', async () 
   }
 })
 const desktop = new URL('../../runtime/', import.meta.url)
-const hasPiper = ['en_US-amy-medium', 'hi_IN-priyamvada-medium', 'en_US-kristin-medium'].every(name =>
-  existsSync(new URL('vits-piper-' + name + '/' + name + '.onnx', desktop)))
+const hasPiper = ['en_US-amy-medium', 'hi_IN-priyamvada-medium', 'en_US-kristin-medium'].every((name) =>
+  existsSync(new URL('vits-piper-' + name + '/' + name + '.onnx', desktop)),
+)
 test('Browser worker generates non-silent Piper audio in both languages', { skip: !hasPiper }, async () => {
   global.self = global
   global.require = createRequire(import.meta.url)
@@ -78,11 +82,60 @@ test('Browser worker generates non-silent Piper audio in both languages', { skip
     global.fetch = before
   }
 })
-test('Both apps use the same phrase boundaries', async () => {
-  const file = (path) => readFile(new URL(path, import.meta.url), 'utf8').then(s => s.replaceAll('\r\n', '\n'))
-  assert.equal(await file('../src/phrases.ts'), await file('../../src/phrases.ts'))
+test('Original voices keep the desktop phrasing and demo voices speak connected clauses', () => {
+  const text = "Hey, it's good to hear from you. How's your day going so far?"
+  function parts(Stream, voice) {
+    const stream = new Stream()
+    return [...text].flatMap((char) => stream.push(char, false, voice)).concat(stream.push('', true, voice))
+  }
+  for (const voice of ['maya', 'heart', 'bella', 'sarah', 'nicole', 'sky', 'amy', 'priyamvada', 'kristin'])
+    assert.deepEqual(parts(PhraseStream, voice), parts(DesktopStream, voice))
+  for (const voice of Object.keys(demoVoices))
+    assert.deepEqual(parts(PhraseStream, voice), [
+      "Hey, it's good to hear from you.",
+      "How's your day going so far?",
+    ])
 })
-test('All nine previews and six Kokoro styles ship with the app', async () => {
+test('Demo leveling protects peaks and preserves the relative volume of syllables', () => {
+  const audio = Float32Array.of(0, 0.01, -0.02, 0.005)
+  levelDemoVoice(audio)
+  assert.deepEqual(audio, Float32Array.of(0, 0.02, -0.04, 0.01))
+  const peak = new Float32Array(1000)
+  peak[0] = -1.5
+  levelDemoVoice(peak)
+  assert.ok(Math.abs(peak[0] + 0.94) < 1e-6)
+})
+test('Kristin has a 30+ second public preview and the original private preview', async () => {
+  const preview = (folder) => readFile(new URL('../' + folder + '/samples/kristin.wav', import.meta.url))
+  const wav = await preview('dist-demo')
+  assert.deepEqual(wav, await readFile(new URL('../demo-samples/kristin.wav', import.meta.url)))
+  assert.deepEqual(await preview('dist'), await preview('public'))
+  const seconds = wav.readUInt32LE(40) / wav.readUInt32LE(28)
+  assert.ok(seconds >= 30)
+  assert.equal(Math.round(seconds), 36)
+  assert.ok(wav.subarray(-44100).some((byte) => byte !== 0))
+})
+test('Extra female styles and distinct previews ship only with the demo', async () => {
+  const samples = new Set()
+  for (const id of Object.keys(demoVoices)) {
+    const wav = 'samples/' + id + '.wav'
+    const bin = 'engines/' + id + '.bin'
+    const asset = (folder, path) => new URL('../' + folder + '/' + path, import.meta.url)
+    for (const name of [wav, bin]) assert.equal(existsSync(asset('dist', name)), false)
+    const sample = await readFile(asset('dist-demo', wav))
+    assert.equal(sample.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(sample.toString('ascii', 8, 12), 'WAVE')
+    assert.equal(sample.readUInt32LE(24), 24000)
+    assert.equal(sample.readUInt32LE(40), sample.length - 44)
+    assert.ok(sample.length > 96044 && sample.subarray(44).some((b) => b !== 0))
+    samples.add(createHash('sha256').update(sample).digest('hex'))
+    const style = await readFile(asset('dist-demo', bin))
+    assert.equal(style.length, 510 * 256 * 4)
+    assert.deepEqual(style, await readFile(asset('node_modules/kokoro-js/voices', 'af_' + id + '.bin')))
+  }
+  assert.equal(samples.size, 6)
+})
+test('All nine shared previews and six shared Kokoro styles ship with the app', async () => {
   for (const voice of ['maya', 'heart', 'bella', 'sarah', 'nicole', 'sky', 'amy', 'priyamvada', 'kristin']) {
     const sample = await readFile(new URL('samples/' + voice + '.wav', root))
     assert.equal(sample.toString('ascii', 0, 4), 'RIFF')
@@ -92,22 +145,39 @@ test('All nine previews and six Kokoro styles ship with the app', async () => {
       const style = await readFile(new URL('engines/' + voice + '.bin', root))
       assert.equal(style.length, 510 * 256 * 4)
       if (voice === 'sarah') {
-        assert.equal(createHash('sha256').update(style).digest('hex'), '4409fbc125afabacc615d94db5398d847006a737b0247d6892b7a9a0007a2f0a')
-        assert.equal(createHash('sha256').update(sample).digest('hex'), '23aab399e0af10c86b92bb8ab7d140c88cc1e6f80bd80655ee7646235b34f008')
+        assert.equal(
+          createHash('sha256').update(style).digest('hex'),
+          '4409fbc125afabacc615d94db5398d847006a737b0247d6892b7a9a0007a2f0a',
+        )
+        assert.equal(
+          createHash('sha256').update(sample).digest('hex'),
+          '23aab399e0af10c86b92bb8ab7d140c88cc1e6f80bd80655ee7646235b34f008',
+        )
       }
     }
   }
 })
-test('All six Kokoro files match the installed desktop table', {
-  skip: !existsSync(new URL('voxa-kokoro-styles-v1.bin', desktop)),
-}, async () => {
-  const styles = await readFile(new URL('../../runtime/voxa-kokoro-styles-v1.bin', import.meta.url))
-  const size = 510 * 256 * 4
-  const digest = (b) => createHash('sha256').update(b).digest('hex')
-  for (const [name, idx] of Object.entries({ maya: 11, heart: 3, bella: 2, sarah: 9, nicole: 6, sky: 10 })) {
-    assert.equal(
-      digest(await readFile(new URL('engines/' + name + '.bin', root))),
-      digest(styles.subarray(idx * size, (idx + 1) * size)),
-    )
-  }
-})
+test(
+  'All six Kokoro files match the installed desktop table',
+  {
+    skip: !existsSync(new URL('voxa-kokoro-styles-v1.bin', desktop)),
+  },
+  async () => {
+    const styles = await readFile(new URL('../../runtime/voxa-kokoro-styles-v1.bin', import.meta.url))
+    const size = 510 * 256 * 4
+    const digest = (b) => createHash('sha256').update(b).digest('hex')
+    for (const [name, idx] of Object.entries({
+      maya: 11,
+      heart: 3,
+      bella: 2,
+      sarah: 9,
+      nicole: 6,
+      sky: 10,
+    })) {
+      assert.equal(
+        digest(await readFile(new URL('engines/' + name + '.bin', root))),
+        digest(styles.subarray(idx * size, (idx + 1) * size)),
+      )
+    }
+  },
+)

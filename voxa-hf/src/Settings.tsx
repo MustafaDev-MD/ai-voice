@@ -24,6 +24,7 @@ import {
   voiceName,
   localNames,
   localVoice,
+  extendedPreview,
   isFemaleBrowserVoice,
   speechPCM,
   languages,
@@ -139,25 +140,35 @@ function Preview({ voice, apiKey }: { voice: string; apiKey?: string }) {
     },
     [],
   )
+  async function sampleAudio(ctx: AudioContext) {
+    const clip = extendedPreview(voice)
+    if (clip) {
+      const file = await fetch(clip)
+      if (!file.ok) throw Error('Sample unavailable')
+      return ctx.decodeAudioData(await file.arrayBuffer())
+    }
+    const { bytes, rate } = await speechPCM(
+      voice === 'priyamvada'
+        ? 'नमस्ते, मैं वॉक्सा हूँ। आज आपका दिन कैसा रहा?'
+        : "Hey there! I'm Voxa. How's your day going?",
+      voice,
+      undefined,
+      apiKey || undefined,
+    )
+    const pcm = new Int16Array(bytes)
+    const audio = ctx.createBuffer(1, pcm.length, rate)
+    audio.getChannelData(0).set(Float32Array.from(pcm, (v) => v / 32768))
+    return audio
+  }
   async function preview() {
     if (playing.current) return stop()
     setStatus('Loading voice…')
     const ctx = (playing.current = new AudioContext())
     try {
       await ctx.resume()
-      const { bytes, rate } = await speechPCM(
-        voice === 'priyamvada'
-          ? 'नमस्ते, मैं वॉक्सा हूँ। आज आपका दिन कैसा रहा?'
-          : "Hey there! I'm Voxa. How's your day going?",
-        voice,
-        undefined,
-        apiKey || undefined,
-      )
+      const audio = await sampleAudio(ctx)
       if (ctx !== playing.current) return
       setStatus('Stop sample')
-      const pcm = new Int16Array(bytes)
-      const audio = ctx.createBuffer(1, pcm.length, rate)
-      audio.getChannelData(0).set(Float32Array.from(pcm, (v) => v / 32768))
       const source = ctx.createBufferSource()
       source.buffer = audio
       source.connect(ctx.destination)
