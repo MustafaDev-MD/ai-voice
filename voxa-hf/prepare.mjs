@@ -16,5 +16,5 @@ copy('@wllama/wllama/esm/wasm/wllama.wasm', 'wllama.wasm')
 // Only the custom Maya blend needs a separate source file for a clean checkout.
 for (const name of ['heart', 'bella', 'sarah', 'nicole', 'sky'])
   copy('kokoro-js/voices/af_' + name + '.bin', name + '.bin')
-for (const file of ['maya.bin', 'kokoro-license.txt', 'amy-license.txt', 'priyamvada-license.txt'])
+for (const file of ['maya.bin', 'kokoro-license.txt', 'amy-license.txt', 'priyamvada-license.txt', 'kristin-license.txt'])
   copyFileSync('voice-assets/' + file, dir + file)

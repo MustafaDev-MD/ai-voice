@@ -3,12 +3,12 @@
 ## Internet par Voxa
 
 - [Personal Voxa](https://huggingface.co/spaces/M-Mustafa-57/voxa-personal) owner ke liye hai. Hugging Face se login karein. **Open private Voxa** se nayi tab mein sign-in complete karein. Mobile aur computer par ek hi account se Neon par saved chats aur memory milengi. Pehle ka PC database alag hai.
-- [Public demo](https://m-mustafa-57-voxa-voice-demo.static.hf.space/) login ke baghair khulta hai. **Try voices** se 6 samples turant sun sakte hain. Demo ki history aur memory us browser profile ke IndexedDB mein hain. Shared device par History clear karein. Demo keys tab reload par clear ho jaati hain.
+- [Public demo](https://m-mustafa-57-voxa-voice-demo.static.hf.space/) login ke baghair khulta hai. **Try voices** se 9 samples turant sun sakte hain. Demo ki history aur memory us browser profile ke IndexedDB mein hain. Shared device par History clear karein. Demo keys tab reload par clear ho jaati hain.
 - Online Gemma 3 1B aur Qwen3 1.7B browser mein llama.cpp se chalte hain. Pehli baar model, phir selected voice ka download hoga. Private app mein Ollama Cloud ki key bhi de sakte hain. Ismein Neon function request ko Ollama tak bhejta hai. Public demo mein on-device models ya apni Gemini aur Vapi keys use karein. Vapi origin wahi rakhein jo Settings mein dikh raha hai.
 - Gemini ki 6 female voices Ollama replies ko bhi padh sakti hain. Google ko reply text jaata hai aur Gemini TTS ka quota lagta hai. PC ka purana server chal raha ho to temporary speech key ka option milega. Naye server mein saved Gemini key bhi use hoti hai.
 - Gemini aur Vapi ka apna quota hai. First download aur free hardware par 2–3 second ki guarantee nahi hai. Online voice processing ke liye PC ka Python server nahi chahiye.
 
-Web source aur private API `voxa-hf` mein hain. Private build ke liye `npm run build` aur public demo ke liye `npm run demo` use karein. `prepare.mjs` mein desktop voice files aur `samples.py` mein fixed preview phrases hain. `publish.py --demo` sirf public output bhejta hai. Personal API ya credentials usmein shamil nahi honi chahiye.
+Web source aur private API `voxa-hf` mein hain. Private build ke liye `npm run build` aur public demo ke liye `npm run demo` use karein. `prepare.mjs` mein web assets ki taiyari aur `samples.py` mein fixed preview phrases hain. `publish.py --demo` sirf public output bhejta hai. Personal API ya credentials usmein shamil nahi honi chahiye.
 
 Voxa aapka personal voice assistant hai. Default language English hai. Hindi, Hinglish, Urdu aur Auto bhi chun sakte hain. Voice menu mein sirf female voices hain.
 
@@ -27,7 +27,7 @@ Timer ke saath dikhne wala number pehli awaaz tak ka approximate waqt hai. Pehle
 
 - **Settings → Ollama** mein Gemma 3 1B aur Qwen3 1.7B available hain. Tez English replies ke liye Gemma 3 1B aur Amy chun sakte hain. **Play sample** se awaaz sun kar setting save karein. Cloud key ki zaroorat nahi hai.
 - **Amy** tez American English option hai. **Heart, Bella, Sarah, Nicole aur Sky** [Kokoro](https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_0.html) ki US voices hain. **Priyamvada** Hindi voice hai. Auto mode mein English ke liye Amy, Hindi aur Hinglish ke liye Priyamvada select hoti hai. Urdu ke liye matching female system voice chahiye.
-- Python 3.14, Sherpa-ONNX aur NumPy local audio banate hain. Amy aur Priyamvada Piper models hain. Inke model cards aur Kokoro ka license `runtime` mein rakhe hain. Priyamvada ke training data ka license non-commercial hai. Native Gemini apni audio stream karta hai. Gemini mein local voice select karne par Python uska transcript padhta hai. Yeh preference isi browser mein rehti hai.
+- Python 3.14, Sherpa-ONNX aur NumPy local audio banate hain. Amy, Kristin aur Priyamvada Piper models hain. Naye PC par [Kristin ka Sherpa model](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-kristin-medium.tar.bz2) extract karke `runtime/vits-piper-en_US-kristin-medium` folder rakhein. Inke model cards aur Kokoro ka license `runtime` mein rakhe hain. Priyamvada ke training data ka license non-commercial hai. Native Gemini apni audio stream karta hai. Gemini mein local voice select karne par Python uska transcript padhta hai. Yeh preference isi browser mein rehti hai.
 - Windows launcher portable Ollama ko `127.0.0.1:11434` aur Python voice service ko `127.0.0.1:4318` par start karta hai. App `127.0.0.1:4317` par khulti hai. `runtime` ke models aur Python environment D drive par hain aur Git mein include nahi hain. Is folder ko delete karne se local models hat jaayenge. Python packages `server/requirements.txt` mein hain.
 - Speed PC load, model, speech recognition, network aur context par depend karti hai. 2–3 second pehle audio ka target hai. Cold start mein zyada time lag sakta hai.
 
@@ -80,7 +80,7 @@ Server sirf IPv4 loopback par sunta hai. Isse public network par expose na karei
 
 ## Online release
 
-Web app ka code `voxa-hf/src` mein hai. [Public demo](https://m-mustafa-57-voxa-voice-demo.static.hf.space/) mein **Try voices** se sabhi aath samples sun sakte hain. Nicole ka tone soft hai aur Sky ka halka hai. Dono poore phrases bolti hain. Chat history isi browser mein rehti hai.
+Web app ka code `voxa-hf/src` mein hai. [Public demo](https://m-mustafa-57-voxa-voice-demo.static.hf.space/) mein **Try voices** se sabhi nau samples sun sakte hain. [Kristin](https://brycebeattie.com/files/tts/) ek US narrator ki public-domain recordings par trained Piper voice hai. Nicole ka tone soft hai aur Sky ka halka hai. Dono poore phrases bolti hain. Chat history isi browser mein rehti hai.
 
 `MustafaDev-MD/ai-voice` ke `main` par push karne se [GitHub Actions](https://github.com/MustafaDev-MD/ai-voice/actions/workflows/deploy.yml) tests ke baad dono web builds alag Hugging Face Spaces par publish karta hai. Publish job OIDC use karti hai. API keys, history aur database files Git mein na daalein. Private Neon function aur database migrations alag deploy hote hain. Desktop code ke changes ke liye local build bhi chalayein.
 

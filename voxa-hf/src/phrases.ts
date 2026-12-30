@@ -9,7 +9,7 @@ export class PhraseStream {
   }
   push(token: string, finish = false, speaker = '') {
     // Give the conversational voices enough context for the pitch of a whole clause.
-    const connected = speaker === 'nicole' || speaker === 'sky'
+    const connected = speaker === 'nicole' || speaker === 'sky' || speaker === 'kristin'
     this.buffer += token
     const ready: string[] = []
     while (this.buffer) {

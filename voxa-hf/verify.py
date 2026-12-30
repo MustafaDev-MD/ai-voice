@@ -32,5 +32,5 @@ def check(path):
         assert b'voxa-voice-demo' in result and b'neon.tech' not in result and b'chatgpt.site' not in result
         print('Public bundle verified')
 with ThreadPoolExecutor(max_workers=4) as pool:
-    list(pool.map(check,[script,'capture.js','playback.js']+['samples/'+name+'.wav' for name in ['amy','heart','bella','sarah','maya','priyamvada','nicole','sky']]))
+    list(pool.map(check,[script,'capture.js','playback.js']+['samples/'+name+'.wav' for name in ['amy','heart','bella','sarah','maya','priyamvada','nicole','sky','kristin']]))
 print('All released checks passed')

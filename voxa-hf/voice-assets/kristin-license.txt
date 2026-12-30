@@ -1,0 +1,6 @@
+Kristin, US English single-speaker Piper voice
+Training and voice model by Bryce Beattie
+https://brycebeattie.com/files/tts/
+Source recordings from LibriVox, listed as public domain
+https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/kristin/medium/MODEL_CARD
+This is synthesized speech.

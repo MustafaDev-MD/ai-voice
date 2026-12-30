@@ -3,21 +3,21 @@ import assert from 'node:assert/strict'
 import { PhraseStream } from '../src/phrases.ts'
 import { voices, localVoice, isFemaleBrowserVoice, sharedVoice, voiceName } from '../src/shared.ts'
 import { outOfCredits } from '../src/savannah.ts'
-test('All six Gemini speakers and all eight desktop voices work as explicit Ollama selections', () => {
+test('All six Gemini speakers and all nine desktop voices work as explicit Ollama selections', () => {
   for (const [v] of voices) {
     const cfg = { provider: 'ollama', deviceVoice: 'google:' + v }
     assert.equal(localVoice(cfg), 'google:' + v)
     assert.equal(voiceName(cfg), v)
   }
-  for (const v of ['maya', 'amy', 'heart', 'bella', 'sarah', 'priyamvada', 'nicole', 'sky']) {
+  for (const v of ['maya', 'amy', 'heart', 'bella', 'sarah', 'priyamvada', 'nicole', 'sky', 'kristin']) {
     assert.equal(localVoice({ provider: 'ollama', localSpeech: true, deviceVoice: 'voxa:' + v }), v)
     assert.equal(localVoice({ provider: 'gemini', localSpeech: true, geminiPlayback: v }), v)
   }
 })
-test('Nicole and Sky speak connected clauses without changing Sarah’s early start', () => {
+test('Nicole, Sky and Kristin speak connected clauses without changing Sarah’s early start', () => {
   const first = "I was just thinking about "
   const rest = "what you said yesterday. How did it go?"
-  for (const name of ['nicole', 'sky']) {
+  for (const name of ['nicole', 'sky', 'kristin']) {
     const stream = new PhraseStream()
     assert.deepEqual(stream.push(first, false, name), [])
     const pieces = [...rest].flatMap(c => stream.push(c, false, name))

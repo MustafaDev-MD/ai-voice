@@ -14,10 +14,9 @@ import sherpa_onnx as onnx
 
 ROOT = Path(__file__).resolve().parents[1] / "runtime"
 EN = ROOT / "kokoro-multi-lang-v1_0"
-HI = ROOT / "vits-piper-hi_IN-priyamvada-medium"
-AMY = ROOT / "vits-piper-en_US-amy-medium"
+PIPER = {"amy": "en_US-amy-medium", "kristin": "en_US-kristin-medium", "hi": "hi_IN-priyamvada-medium"}
 SPEAKERS = {"maya": 11, "heart": 3, "bella": 2, "sarah": 9, "nicole": 6, "sky": 10,
-            "priyamvada": 0, "amy": 0}
+            "priyamvada": 0, "amy": 0, "kristin": 0}
 PORT = 4318
 APP_PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 4317
 ORIGINS = {f"http://127.0.0.1:{APP_PORT}", f"http://localhost:{APP_PORT}"}
@@ -48,9 +47,9 @@ def voice_table():
 def engine(lang: str):
     if lang in models:
         return models[lang]
-    if lang in ("hi","amy"):
-        folder = HI if lang=="hi" else AMY
-        filename = "hi_IN-priyamvada-medium.onnx" if lang=="hi" else "en_US-amy-medium.onnx"
+    if lang in PIPER:
+        folder = ROOT / ("vits-piper-" + PIPER[lang])
+        filename = PIPER[lang] + ".onnx"
         config = onnx.OfflineTtsModelConfig(
             vits=onnx.OfflineTtsVitsModelConfig(
                 model=str(folder / filename),
@@ -79,14 +78,14 @@ def engine(lang: str):
 
 
 def synthesize(text: str, speaker: str):
-    lang = {"priyamvada":"hi", "amy":"amy"}.get(speaker, "en")
+    lang = {"priyamvada": "hi", "amy": "amy", "kristin": "kristin"}.get(speaker, "en")
     clean = re.sub(r"https?://\S+", "लिंक" if lang == "hi" else "link", text)
     clean = re.sub(r"[*#_`]+", "", clean).strip()
     if lang == "hi":
         clean = re.sub(r"\bVoxa\b", "वॉक्सा", clean, flags=re.I)
     if not clean or not any(c.isalnum() for c in clean):
         raise ValueError("Missing speech text")
-    if speaker in ("maya", "nicole", "sky"):
+    if speaker in ("maya", "nicole", "sky", "kristin"):
         clean = re.sub(r"\bVoxa\b", "Vocksa", clean, flags=re.I)
     speed = {"maya": 1.04, "nicole": 0.98, "priyamvada": 1.03}.get(speaker, 1.0)
     with lock:

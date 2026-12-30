@@ -33,7 +33,7 @@ test('Gemini TTS preserves every chunk and passes the selected voice', async () 
   }
 })
 const desktop = new URL('../../runtime/', import.meta.url)
-const hasPiper = ['en_US-amy-medium', 'hi_IN-priyamvada-medium'].every(name =>
+const hasPiper = ['en_US-amy-medium', 'hi_IN-priyamvada-medium', 'en_US-kristin-medium'].every(name =>
   existsSync(new URL('vits-piper-' + name + '/' + name + '.onnx', desktop)))
 test('Browser worker generates non-silent Piper audio in both languages', { skip: !hasPiper }, async () => {
   global.self = global
@@ -62,6 +62,7 @@ test('Browser worker generates non-silent Piper audio in both languages', { skip
     await import('../src/voice-worker.ts')
     for (const [speaker, text] of [
       ['amy', 'Good morning. Your coffee is ready.'],
+      ['kristin', "Hey, it's good to hear from you. How's your day going so far?"],
       ['priyamvada', 'नमस्ते। आज आप कैसे हैं?'],
     ]) {
       const res = await new Promise((resolve) => {
@@ -81,13 +82,13 @@ test('Both apps use the same phrase boundaries', async () => {
   const file = (path) => readFile(new URL(path, import.meta.url), 'utf8').then(s => s.replaceAll('\r\n', '\n'))
   assert.equal(await file('../src/phrases.ts'), await file('../../src/phrases.ts'))
 })
-test('All eight previews and six Kokoro styles ship with the app', async () => {
-  for (const voice of ['maya', 'heart', 'bella', 'sarah', 'nicole', 'sky', 'amy', 'priyamvada']) {
+test('All nine previews and six Kokoro styles ship with the app', async () => {
+  for (const voice of ['maya', 'heart', 'bella', 'sarah', 'nicole', 'sky', 'amy', 'priyamvada', 'kristin']) {
     const sample = await readFile(new URL('samples/' + voice + '.wav', root))
     assert.equal(sample.toString('ascii', 0, 4), 'RIFF')
     assert.equal(sample.toString('ascii', 8, 12), 'WAVE')
     assert.ok(sample.length > 44100)
-    if (!['amy', 'priyamvada'].includes(voice)) {
+    if (!['amy', 'priyamvada', 'kristin'].includes(voice)) {
       const style = await readFile(new URL('engines/' + voice + '.bin', root))
       assert.equal(style.length, 510 * 256 * 4)
       if (voice === 'sarah') {

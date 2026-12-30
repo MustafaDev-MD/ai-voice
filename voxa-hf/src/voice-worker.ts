@@ -5,6 +5,7 @@ ort.env.wasm.numThreads = 1
 ort.env.wasm.wasmPaths = assets
 const piper: Record<string, { code: string; lang: string }> = {
   amy: { code: 'en/en_US/amy/medium/en_US-amy-medium', lang: 'en-us' },
+  kristin: { code: 'en/en_US/kristin/medium/en_US-kristin-medium', lang: 'en-us' },
   priyamvada: { code: 'hi/hi_IN/priyamvada/medium/hi_IN-priyamvada-medium', lang: 'hi' },
 }
 async function download(url: string) {
@@ -77,6 +78,7 @@ async function phonemes(text: string, lang: string) {
 }
 async function fast(text: string, speaker: string) {
   const { code, lang } = piper[speaker]
+  if (speaker === 'kristin') text = text.replace(/\bVoxa\b/gi, 'Vocksa')
   if (lang === 'hi') text = text.replace(/\bVoxa\b/gi, 'वॉक्सा')
   const [segments] = await Promise.all([
     phonemes(text, lang),

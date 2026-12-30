@@ -127,6 +127,7 @@ export async function speechPCM(
 }
 export const localNames: Record<string, string> = {
   maya: 'Maya',
+  kristin: 'Kristin',
   amy: 'Amy',
   heart: 'Heart',
   bella: 'Bella',
