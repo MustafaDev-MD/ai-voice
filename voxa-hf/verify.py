@@ -23,16 +23,16 @@ script=re.search(rb'src="/(assets/index-[^"]+\.js)"',index)[1].decode()
 print('Demo script:',script)
 extras=['nova','jessica','river','alloy','aoede','kore']
 def check(path):
-    result=read(path)
     # A CI bundle may have a different Vite hash than a Windows build.
     file=root/'dist-demo'/path
+    version='?v='+sha256(file.read_bytes()).hexdigest()[:12] if path.endswith('.wav') else ''
+    result=read(path+version)
     if path!=script or file.is_file():
         normalize = lambda data: data.replace(b'\r\n', b'\n') if path.endswith('.js') else data
         assert sha256(normalize(result)).digest()==sha256(normalize(file.read_bytes())).digest(),path
     if path.endswith('.wav'):
         with wave.open(io.BytesIO(result),'rb') as src:
-            if path=='samples/kristin.wav':
-                assert src.getnframes() >= 30*src.getframerate()
+            assert src.getnframes() > 30*src.getframerate(),path
             print(path,round(src.getnframes()/src.getframerate(),2),src.getframerate())
     elif path==script:
         assert b'voxa-voice-demo' in result and b'neon.tech' not in result and b'chatgpt.site' not in result

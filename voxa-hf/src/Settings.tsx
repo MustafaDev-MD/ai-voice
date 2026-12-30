@@ -25,6 +25,7 @@ import {
   localNames,
   localVoice,
   extendedPreview,
+  previewDuration,
   isFemaleBrowserVoice,
   speechPCM,
   languages,
@@ -127,11 +128,13 @@ export function Switch({ active, toggle, label }: { active: boolean; toggle: () 
 }
 function Preview({ voice, apiKey }: { voice: string; apiKey?: string }) {
   const playing = useRef<AudioContext | null>(null)
-  const [status, setStatus] = useState('Play sample')
+  const seconds = previewDuration(voice)
+  const label = seconds ? 'Play sample · ' + seconds + 's' : 'Play sample'
+  const [status, setStatus] = useState(label)
   function stop() {
     void playing.current?.close()
     playing.current = null
-    setStatus('Play sample')
+    setStatus(label)
   }
   useEffect(
     () => () => {

@@ -1,3 +1,15 @@
+export const sharedVoiceNames = {
+  maya: 'Maya',
+  kristin: 'Kristin',
+  amy: 'Amy',
+  heart: 'Heart',
+  bella: 'Bella',
+  sarah: 'Sarah',
+  nicole: 'Nicole',
+  sky: 'Sky',
+  priyamvada: 'Priyamvada',
+}
+
 // Extra US female Kokoro styles offered only by the public demo.
 export const demoVoices = {
   nova: { name: 'Nova', tone: 'Lively' },

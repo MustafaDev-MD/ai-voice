@@ -1,5 +1,5 @@
 import { remote, isDemo } from './access'
-import { demoVoices } from './demo-voices.ts'
+import { demoVoices, sharedVoiceNames } from './demo-voices.ts'
 import { models } from './brain'
 import { browserSpeech, googleSpeech } from './speech'
 export type Provider = 'gemini' | 'ollama' | 'vapi'
@@ -116,8 +116,14 @@ export async function api<T = unknown>(
 export async function speechAvailable() {
   return typeof Worker === 'function' && typeof WebAssembly !== 'undefined'
 }
+// Vite derives the running time and cache key from each shipped public preview.
+declare const __DEMO_PREVIEWS__: Record<string, { seconds: number; version: string }>
+export function previewDuration(voice: string) {
+  return __DEMO_PREVIEWS__[voice]?.seconds ?? 0
+}
 export function extendedPreview(voice: string) {
-  return isDemo && voice === 'kristin' ? '/samples/kristin.wav?v=2' : ''
+  const version = __DEMO_PREVIEWS__[voice]?.version
+  return version ? '/samples/' + voice + '.wav?v=' + version : ''
 }
 export async function speechPCM(
   text: string,
@@ -131,15 +137,7 @@ export async function speechPCM(
 }
 export const localNames: Record<string, string> = {
   ...(isDemo ? Object.fromEntries(Object.entries(demoVoices).map(([id, v]) => [id, v.name])) : {}),
-  maya: 'Maya',
-  kristin: 'Kristin',
-  amy: 'Amy',
-  heart: 'Heart',
-  bella: 'Bella',
-  sarah: 'Sarah',
-  nicole: 'Nicole',
-  sky: 'Sky',
-  priyamvada: 'Priyamvada',
+  ...sharedVoiceNames,
 }
 export function sharedVoice(provider: 'gemini' | 'ollama') {
   return { provider, deviceVoice: 'voxa:maya', geminiPlayback: 'maya', language: 'English' }

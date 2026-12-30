@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Play, Square, Check } from 'lucide-react'
 import { Dialog } from './Settings'
-import { extendedPreview, localNames, localVoice, type Config } from './shared'
+import { extendedPreview, previewDuration, localNames, localVoice, type Config } from './shared'
 import { demoVoices, isDemoVoice } from './demo-voices.ts'
-const gallery = Object.entries(localNames).sort(
-  ([a], [b]) => Number(!!extendedPreview(b)) - Number(!!extendedPreview(a)),
-)
+const gallery = Object.entries(localNames)
+if (extendedPreview('kristin')) gallery.sort(([a], [b]) => Number(b === 'kristin') - Number(a === 'kristin'))
 const tones: Record<string, string> = {
   maya: 'Warm',
   amy: 'Clear',
@@ -110,13 +109,14 @@ export function VoiceGallery({
                   {id === 'priyamvada' ? '' : ' · US'}
                 </small>
               </span>
-              {extendedPreview(id) ? (
-                <span className="voice-new">36s</span>
-              ) : selected === id ? (
-                <Check size={15} />
-              ) : (
-                isDemoVoice(id) && <span className="voice-new">New</span>
-              )}
+              <span className="voice-meta">
+                {selected === id ? (
+                  <Check size={15} />
+                ) : (
+                  isDemoVoice(id) && <span className="voice-new">New</span>
+                )}
+                {previewDuration(id) > 0 && <span className="voice-duration">{previewDuration(id)}s</span>}
+              </span>
             </button>
           ))}
         </div>

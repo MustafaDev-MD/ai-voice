@@ -27,27 +27,10 @@ def save(path, rate, pcm):
 
 
 if sys.argv[1:] == ['--demo-kristin']:
-    # A longer listening sample for the public gallery and Settings. Pauses in ms.
-    lines = [
-        ("Hey, it's good to hear from you. How's your day going so far?", 420),
-        ("I was just thinking about the little things that can turn a whole day around.", 270),
-        ("This morning, I took the long way to my favorite coffee shop.", 180),
-        ("And guess what? There was a tiny golden puppy sitting right outside the door.", 260),
-        ("He had one ear sticking straight up, and the other one just flopped over.", 240),
-        ("Every time somebody walked by, his whole body would wiggle.", 300),
-        ("I must have stood there for five minutes, just laughing.", 390),
-        ("Anyway, that's what made me smile today. What about you?", 360),
-        ("Was there a moment, even a really small one, that made your day a little better?", 0),
-    ]
-    clip = bytearray()
-    for line, pause in lines:
-        rate, pcm = speak('kristin', line)
-        assert rate == 22050
-        clip.extend(pcm)
-        clip.extend(bytes(2 * round(rate * pause / 1000)))
-    assert len(clip) >= 30 * rate * 2
-    save(Path(__file__).resolve().parent / 'demo-samples' / 'kristin.wav', rate, clip)
-    sys.exit(0)
+    import subprocess
+    folder = Path(__file__).resolve().parent
+    python = folder.parent / 'runtime' / 'voice-python' / 'Scripts' / 'python.exe'
+    sys.exit(subprocess.call([str(python), str(folder / 'demo_samples.py'), 'kristin']))
 
 
 out = Path(__file__).resolve().parent / 'public' / 'samples'

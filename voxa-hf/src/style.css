@@ -84,8 +84,19 @@
 .voice-tile strong {
   font-size: 15px;
 }
-.voice-tile .voice-new {
+.voice-tile .voice-meta {
   margin-left: auto;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+.voice-duration {
+  color: #625d76;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.voice-tile .voice-new {
   color: #6744ba;
   background: #f1ecff;
   padding: 3px 6px;

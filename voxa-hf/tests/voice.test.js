@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { googleSpeech } from '../src/speech.ts'
-import { demoVoices, levelDemoVoice } from '../src/demo-voices.ts'
+import { demoVoices, levelDemoVoice, sharedVoiceNames } from '../src/demo-voices.ts'
 import { PhraseStream } from '../src/phrases.ts'
 import { PhraseStream as DesktopStream } from '../../src/phrases.ts'
 import { createHash } from 'node:crypto'
@@ -105,35 +105,48 @@ test('Demo leveling protects peaks and preserves the relative volume of syllable
   levelDemoVoice(peak)
   assert.ok(Math.abs(peak[0] + 0.94) < 1e-6)
 })
-test('Kristin has a 30+ second public preview and the original private preview', async () => {
-  const preview = (folder) => readFile(new URL('../' + folder + '/samples/kristin.wav', import.meta.url))
-  const wav = await preview('dist-demo')
-  assert.deepEqual(wav, await readFile(new URL('../demo-samples/kristin.wav', import.meta.url)))
-  assert.deepEqual(await preview('dist'), await preview('public'))
-  const seconds = wav.readUInt32LE(40) / wav.readUInt32LE(28)
-  assert.ok(seconds >= 30)
-  assert.equal(Math.round(seconds), 36)
-  assert.ok(wav.subarray(-44100).some((byte) => byte !== 0))
-})
-test('Extra female styles and distinct previews ship only with the demo', async () => {
+test('All 15 demo clips exceed 30 seconds with audio through the end and private clips stay unchanged', async () => {
   const samples = new Set()
+  for (const id of Object.keys({ ...sharedVoiceNames, ...demoVoices })) {
+    const path = 'samples/' + id + '.wav'
+    const file = (folder) => new URL('../' + folder + '/' + path, import.meta.url)
+    const wav = await readFile(file('dist-demo'))
+    assert.deepEqual(wav, await readFile(new URL('../demo-samples/' + id + '.wav', import.meta.url)))
+    if (Object.hasOwn(sharedVoiceNames, id))
+      assert.deepEqual(await readFile(file('dist')), await readFile(file('public')))
+    else assert.equal(existsSync(file('dist')), false)
+    assert.equal(wav.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(wav.toString('ascii', 8, 12), 'WAVE')
+    assert.equal(wav.readUInt16LE(22), 1)
+    assert.equal(wav.readUInt16LE(34), 16)
+    const rate = wav.readUInt32LE(24)
+    assert.equal(rate, ['amy', 'kristin', 'priyamvada'].includes(id) ? 22050 : 24000)
+    assert.equal(wav.readUInt32LE(40), wav.length - 44)
+    const pcm = new Int16Array(wav.buffer, wav.byteOffset + 44, (wav.length - 44) / 2)
+    assert.ok(pcm.length > rate * 30, id)
+    // Check both ends and each full second. A long silent tail must never pass.
+    for (let start = 0; start + rate <= pcm.length; start += rate)
+      assert.ok(
+        pcm.subarray(start, start + rate).some((x) => Math.abs(x) > 100),
+        id,
+      )
+    assert.ok(
+      pcm.subarray(-rate).some((x) => Math.abs(x) > 100),
+      id,
+    )
+    samples.add(createHash('sha256').update(wav).digest('hex'))
+  }
+  assert.equal(samples.size, 15)
+})
+test('Extra female styles ship only with the demo', async () => {
   for (const id of Object.keys(demoVoices)) {
-    const wav = 'samples/' + id + '.wav'
     const bin = 'engines/' + id + '.bin'
     const asset = (folder, path) => new URL('../' + folder + '/' + path, import.meta.url)
-    for (const name of [wav, bin]) assert.equal(existsSync(asset('dist', name)), false)
-    const sample = await readFile(asset('dist-demo', wav))
-    assert.equal(sample.toString('ascii', 0, 4), 'RIFF')
-    assert.equal(sample.toString('ascii', 8, 12), 'WAVE')
-    assert.equal(sample.readUInt32LE(24), 24000)
-    assert.equal(sample.readUInt32LE(40), sample.length - 44)
-    assert.ok(sample.length > 96044 && sample.subarray(44).some((b) => b !== 0))
-    samples.add(createHash('sha256').update(sample).digest('hex'))
+    assert.equal(existsSync(asset('dist', bin)), false)
     const style = await readFile(asset('dist-demo', bin))
     assert.equal(style.length, 510 * 256 * 4)
     assert.deepEqual(style, await readFile(asset('node_modules/kokoro-js/voices', 'af_' + id + '.bin')))
   }
-  assert.equal(samples.size, 6)
 })
 test('All nine shared previews and six shared Kokoro styles ship with the app', async () => {
   for (const voice of ['maya', 'heart', 'bella', 'sarah', 'nicole', 'sky', 'amy', 'priyamvada', 'kristin']) {

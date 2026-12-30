@@ -3,12 +3,12 @@
 ## Internet par Voxa
 
 - [Personal Voxa](https://huggingface.co/spaces/M-Mustafa-57/voxa-personal) owner ke liye hai. Hugging Face se login karein. **Open private Voxa** se nayi tab mein sign-in complete karein. Mobile aur computer par ek hi account se Neon par saved chats aur memory milengi. Pehle ka PC database alag hai.
-- [Public demo](https://m-mustafa-57-voxa-voice-demo.static.hf.space/) login ke baghair khulta hai. **Try voices** se 15 samples turant sun sakte hain. Demo ki history aur memory us browser profile ke IndexedDB mein hain. Shared device par History clear karein. Demo keys tab reload par clear ho jaati hain.
+- [Public demo](https://m-mustafa-57-voxa-voice-demo.static.hf.space/) login ke baghair khulta hai. **Try voices** se 15 samples turant sun sakte hain. Har demo sample 30 seconds se lamba hai. Doosri baar tap karne se playback rukta hai. Demo ki history aur memory us browser profile ke IndexedDB mein hain. Shared device par History clear karein. Demo keys tab reload par clear ho jaati hain.
 - Online Gemma 3 1B aur Qwen3 1.7B browser mein llama.cpp se chalte hain. Pehli baar model, phir selected voice ka download hoga. Private app mein Ollama Cloud ki key bhi de sakte hain. Ismein Neon function request ko Ollama tak bhejta hai. Public demo mein on-device models ya apni Gemini aur Vapi keys use karein. Vapi origin wahi rakhein jo Settings mein dikh raha hai.
 - Gemini ki 6 female voices Ollama replies ko bhi padh sakti hain. Google ko reply text jaata hai aur Gemini TTS ka quota lagta hai. PC ka purana server chal raha ho to temporary speech key ka option milega. Naye server mein saved Gemini key bhi use hoti hai.
 - Gemini aur Vapi ka apna quota hai. First download aur free hardware par 2–3 second ki guarantee nahi hai. Online voice processing ke liye PC ka Python server nahi chahiye.
 
-Web source aur private API `voxa-hf` mein hain. Private build ke liye `npm run build` aur public demo ke liye `npm run demo` use karein. `prepare.mjs` mein web assets ki taiyari aur `samples.py` mein fixed preview phrases hain. `publish.py --demo` sirf public output bhejta hai. Personal API ya credentials usmein shamil nahi honi chahiye.
+Web source aur private API `voxa-hf` mein hain. Private build ke liye `npm run build` aur public demo ke liye `npm run demo` use karein. `prepare.mjs` web assets taiyar karta hai. Private app ke chhote samples `samples.py` se bante hain. Public demo ke liye desktop Python environment mein `voxa-hf/demo_samples.py` chalaayein. Sirf ek voice ka sample banana ho to uski ID dein, jaise `demo_samples.py nova`. `publish.py --demo` sirf public output bhejta hai. Personal API ya credentials usmein shamil nahi honi chahiye.
 
 Voxa aapka personal voice assistant hai. Default language English hai. Hindi, Hinglish, Urdu aur Auto bhi chun sakte hain. Voice menu mein sirf female voices hain.
 
