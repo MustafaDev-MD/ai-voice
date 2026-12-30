@@ -1,6 +1,8 @@
 // Keep inference and phonemization away from the UI and audio scheduling thread.
 import * as ort from 'onnxruntime-web/wasm'
-import { isDemoVoice, levelDemoVoice } from './demo-voices.ts'
+import { baseVoice, isDemoVoice, levelDemoVoice } from './demo-voices.ts'
+import { delivery, expressive, type Delivery } from './delivery.ts'
+import { intonate } from './intonation.ts'
 const assets = location.origin + '/engines/'
 ort.env.wasm.numThreads = 1
 ort.env.wasm.wasmPaths = assets
@@ -22,7 +24,7 @@ let last = '',
   session: ort.InferenceSession | undefined
 let kokoro: any
 const styles = new Map<string, Float32Array>()
-async function american(text: string, speaker: string) {
+async function american(text: string, speaker: string, plan?: Delivery) {
   if (!kokoro) {
     const { KokoroTTS } = await import('kokoro-js')
     const { env } = await import('@huggingface/transformers')
@@ -43,7 +45,11 @@ async function american(text: string, speaker: string) {
     const out = await kokoro.model({
       input_ids: ids,
       style: new Tensor('float32', style.slice(start, start + 256), [1, 256]),
-      speed: new Tensor('float32', [speaker === 'maya' ? 1.04 : speaker === 'nicole' ? 0.98 : 1], [1]),
+      speed: new Tensor(
+        'float32',
+        [plan?.speed ?? (speaker === 'maya' ? 1.04 : speaker === 'nicole' ? 0.98 : 1)],
+        [1],
+      ),
     })
     return out.waveform.data as Float32Array
   }
@@ -113,13 +119,15 @@ async function fast(text: string, speaker: string) {
   return result
 }
 let queue = Promise.resolve()
-self.onmessage = ({ data: { id, text, speaker } }) => {
+self.onmessage = ({ data: { id, text, speaker, plan } }) => {
   queue = queue.then(async () => {
     try {
       const quick = Object.hasOwn(piper, speaker)
-      const audio = await (quick ? fast(text, speaker) : american(text, speaker))
+      const direction = speaker === expressive ? (plan ?? delivery(text)) : undefined
+      let audio = await (quick ? fast(text, speaker) : american(text, baseVoice(speaker), direction))
       if (!audio?.length || !audio.some((v) => Math.abs(v) > 0.0006)) throw Error('Empty audio')
       if (isDemoVoice(speaker)) levelDemoVoice(audio)
+      if (direction) audio = intonate(audio, direction)
       const pcm = Int16Array.from(audio, (v) => Math.min(1, Math.max(-1, v)) * 32767)
       ;(self as any).postMessage({ id, rate: quick ? 22050 : 24000, bytes: pcm.buffer }, [pcm.buffer])
     } catch {

@@ -41,6 +41,6 @@ def check(path):
 with ThreadPoolExecutor(max_workers=4) as pool:
     shared=['amy','heart','bella','sarah','maya','priyamvada','nicole','sky','kristin']
     list(pool.map(check,[script,'capture.js','playback.js']+
-                  ['samples/'+name+'.wav' for name in shared+extras]+
+                  ['samples/'+name+'.wav' for name in shared+extras+['river-expressive']]+
                   ['engines/'+name+'.bin' for name in extras]))
 print('All released checks passed')

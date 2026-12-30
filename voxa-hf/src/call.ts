@@ -1,6 +1,7 @@
 import type { Config, Message } from './shared'
 import { localVoice, speechPCM, isFemaleBrowserVoice } from './shared.ts'
 import { PhraseStream } from './phrases.ts'
+import { expressive, RiverTurn } from './delivery.ts'
 import { SpeechBoundary } from './boundary.ts'
 import { OnlineCall } from './online'
 import { savannahCall, creditError, outOfCredits } from './savannah.ts'
@@ -44,6 +45,7 @@ export class Call {
   private vapi?: Vapi
   private silentInput?: MediaStreamAudioDestinationNode
   private phrases = new PhraseStream()
+  private river = new RiverTurn()
   private googleText = ''
   private ignoreReply = false
   private transcriptLength = 0
@@ -196,6 +198,7 @@ export class Call {
     this.typedPending = false
     this.responding = false
     this.transcriptLength = 0
+    this.river.reset()
     this.busy = false
     this.boundary.reset()
     this.settle()
@@ -234,6 +237,7 @@ export class Call {
         break
       case 'partial':
         this.events.partial(data.role, data.text)
+        if (data.role === 'user' && localVoice(this.cfg) === expressive) this.river.hear(data.text)
         if (this.ignoreReply) break
         if (data.role === 'assistant') this.responding = true
         this.busy = true
@@ -278,6 +282,7 @@ export class Call {
     this.recognizer?.abort()
     this.ignoreReply = false
     this.typedPending = true
+    if (localVoice(this.cfg) === expressive) this.river.hear(text)
     this.busy = true
     this.phase()
     this.send({ type: 'text', text })
@@ -415,6 +420,9 @@ export class Call {
     }, 65)
   }
   private speakLocal(text: string) {
+    // Capture the direction before queueing. The next turn can start while audio drains.
+    const speaker = localVoice(this.cfg)
+    const plan = speaker === expressive ? this.river.phrase(text) : undefined
     const current = this.generation
     const signal = this.speechAbort.signal
     this.queued++
@@ -423,7 +431,7 @@ export class Call {
     this.speechRequests = this.speechRequests.then(async () => {
       if (current !== this.generation) return
       try {
-        const request = () => speechPCM(text, localVoice(this.cfg), signal)
+        const request = () => speechPCM(text, speaker, signal, undefined, plan)
         const { rate, bytes } = await request().catch((e) => {
           if (signal.aborted || localVoice(this.cfg).startsWith('google:')) throw e
           return request()
@@ -646,6 +654,7 @@ export class Call {
     if (this.queued && !localVoice(this.cfg)) window.speechSynthesis?.cancel()
     this.queued = 0
     this.phrases.reset()
+    this.river.reset()
     this.googleText = ''
     this.speaking = false
   }

@@ -1,4 +1,5 @@
 import { remote, isDemo } from './access'
+import type { Delivery } from './delivery.ts'
 import { demoVoices, sharedVoiceNames } from './demo-voices.ts'
 import { models } from './brain'
 import { browserSpeech, googleSpeech } from './speech'
@@ -130,10 +131,11 @@ export async function speechPCM(
   speaker: string,
   signal?: AbortSignal,
   key = geminiKey,
+  plan?: Delivery,
 ): Promise<{ bytes: ArrayBuffer; rate: number }> {
   if (speaker.startsWith('google:')) return googleSpeech(text, speaker.slice(7), key, signal)
   if (!Object.hasOwn(localNames, speaker)) throw Error('Choose a voice.')
-  return browserSpeech(text, speaker, signal)
+  return browserSpeech(text, speaker, signal, plan)
 }
 export const localNames: Record<string, string> = {
   ...(isDemo ? Object.fromEntries(Object.entries(demoVoices).map(([id, v]) => [id, v.name])) : {}),

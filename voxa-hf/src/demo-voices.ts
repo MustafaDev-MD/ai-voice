@@ -1,3 +1,4 @@
+import { expressive } from './delivery.ts'
 export const sharedVoiceNames = {
   maya: 'Maya',
   kristin: 'Kristin',
@@ -12,6 +13,7 @@ export const sharedVoiceNames = {
 
 // Extra US female Kokoro styles offered only by the public demo.
 export const demoVoices = {
+  [expressive]: { name: 'River Expressive', tone: 'Adaptive' },
   nova: { name: 'Nova', tone: 'Lively' },
   jessica: { name: 'Jessica', tone: 'Friendly' },
   river: { name: 'River', tone: 'Calm' },
@@ -19,6 +21,8 @@ export const demoVoices = {
   aoede: { name: 'Aoede', tone: 'Airy' },
   kore: { name: 'Kore', tone: 'Direct' },
 }
+
+export const baseVoice = (id: string) => (id === expressive ? 'river' : id)
 
 export function isDemoVoice(id: string): id is keyof typeof demoVoices {
   return Object.hasOwn(demoVoices, id)

@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { demoVoices, sharedVoiceNames } from './src/demo-voices.ts'
+import { baseVoice, demoVoices, sharedVoiceNames } from './src/demo-voices.ts'
 
 const previewIds = Object.keys({ ...sharedVoiceNames, ...demoVoices })
 
@@ -24,7 +24,7 @@ function previewManifest() {
 function demoAudio(): Plugin {
   const files = new Map<string, string>()
   for (const id of previewIds) files.set('samples/' + id + '.wav', 'demo-samples/' + id + '.wav')
-  for (const id of Object.keys(demoVoices))
+  for (const id of new Set(Object.keys(demoVoices).map(baseVoice)))
     files.set('engines/' + id + '.bin', 'node_modules/kokoro-js/voices/af_' + id + '.bin')
   return {
     name: 'demo-audio',

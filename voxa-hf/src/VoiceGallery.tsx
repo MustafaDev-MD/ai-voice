@@ -3,8 +3,11 @@ import { Play, Square, Check } from 'lucide-react'
 import { Dialog } from './Settings'
 import { extendedPreview, previewDuration, localNames, localVoice, type Config } from './shared'
 import { demoVoices, isDemoVoice } from './demo-voices.ts'
+import { expressive } from './delivery.ts'
 const gallery = Object.entries(localNames)
-if (extendedPreview('kristin')) gallery.sort(([a], [b]) => Number(b === 'kristin') - Number(a === 'kristin'))
+const featured = [expressive, 'river', 'kristin']
+const rank = (id: string) => (featured.includes(id) ? featured.indexOf(id) : featured.length)
+if (extendedPreview('kristin')) gallery.sort(([a], [b]) => rank(a) - rank(b))
 const tones: Record<string, string> = {
   maya: 'Warm',
   amy: 'Clear',
@@ -91,7 +94,9 @@ export function VoiceGallery({
             <button
               key={id}
               disabled={busy}
-              className={'voice-tile ' + (selected === id ? 'selected' : '')}
+              className={
+                'voice-tile ' + (selected === id ? 'selected ' : '') + (id === expressive ? 'expressive' : '')
+              }
               aria-pressed={selected === id}
               onClick={() => hear(id)}
             >
@@ -105,7 +110,11 @@ export function VoiceGallery({
               <span>
                 <strong>{name}</strong>
                 <small>
-                  {isDemoVoice(id) ? demoVoices[id].tone : tones[id]}
+                  {id === expressive
+                    ? 'Tone follows the conversation'
+                    : isDemoVoice(id)
+                      ? demoVoices[id].tone
+                      : tones[id]}
                   {id === 'priyamvada' ? '' : ' · US'}
                 </small>
               </span>

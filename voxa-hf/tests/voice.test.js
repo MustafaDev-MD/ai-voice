@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { googleSpeech } from '../src/speech.ts'
-import { demoVoices, levelDemoVoice, sharedVoiceNames } from '../src/demo-voices.ts'
+import { baseVoice, demoVoices, levelDemoVoice, sharedVoiceNames } from '../src/demo-voices.ts'
 import { PhraseStream } from '../src/phrases.ts'
 import { PhraseStream as DesktopStream } from '../../src/phrases.ts'
 import { createHash } from 'node:crypto'
@@ -105,7 +105,7 @@ test('Demo leveling protects peaks and preserves the relative volume of syllable
   levelDemoVoice(peak)
   assert.ok(Math.abs(peak[0] + 0.94) < 1e-6)
 })
-test('All 15 demo clips exceed 30 seconds with audio through the end and private clips stay unchanged', async () => {
+test('All 16 demo clips exceed 30 seconds with audio through the end and private clips stay unchanged', async () => {
   const samples = new Set()
   for (const id of Object.keys({ ...sharedVoiceNames, ...demoVoices })) {
     const path = 'samples/' + id + '.wav'
@@ -136,10 +136,26 @@ test('All 15 demo clips exceed 30 seconds with audio through the end and private
     )
     samples.add(createHash('sha256').update(wav).digest('hex'))
   }
-  assert.equal(samples.size, 15)
+  assert.equal(samples.size, 16)
+})
+test('Original River keeps the exact sample and style, and the expressive option reuses its model', async () => {
+  const digest = async (path) =>
+    createHash('sha256')
+      .update(await readFile(new URL('../dist-demo/' + path, import.meta.url)))
+      .digest('hex')
+  assert.equal(
+    await digest('samples/river.wav'),
+    'c0ff17cbded9af1fb914d09651b6da866d265bdf1f328d5bf9a4ddcaec8cc2ae',
+  )
+  assert.equal(
+    await digest('engines/river.bin'),
+    '00a2bcf82b1d86e8f19902ede58c65ccf6c0e43b44b7d74fad54e5d8933c9c30',
+  )
+  assert.equal(baseVoice('river-expressive'), 'river')
+  assert.equal(baseVoice('river'), 'river')
 })
 test('Extra female styles ship only with the demo', async () => {
-  for (const id of Object.keys(demoVoices)) {
+  for (const id of new Set(Object.keys(demoVoices).map(baseVoice))) {
     const bin = 'engines/' + id + '.bin'
     const asset = (folder, path) => new URL('../' + folder + '/' + path, import.meta.url)
     assert.equal(existsSync(asset('dist', bin)), false)

@@ -76,6 +76,13 @@
   border-color: #866be5;
   color: #5e39cc;
 }
+.voice-list .expressive {
+  grid-column: 1 / -1;
+}
+.voice-tile.expressive small {
+  display: block;
+  margin-left: 0;
+}
 .voice-tile small {
   display: block;
   margin-top: 3px;

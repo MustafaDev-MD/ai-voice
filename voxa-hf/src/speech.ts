@@ -1,8 +1,9 @@
+import type { Delivery } from './delivery.ts'
 type Sound = { rate: number; bytes: ArrayBuffer }
 let worker: Worker | undefined
 const tasks = new Map<number, { resolve: (s: Sound) => void; reject: (e: Error) => void }>()
 let nonce = 0
-export function browserSpeech(text: string, speaker: string, signal?: AbortSignal) {
+export function browserSpeech(text: string, speaker: string, signal?: AbortSignal, plan?: Delivery) {
   return new Promise<Sound>((resolve, reject) => {
     signal?.throwIfAborted()
     if (!worker) {
@@ -36,7 +37,7 @@ export function browserSpeech(text: string, speaker: string, signal?: AbortSigna
         reject(e)
       },
     })
-    worker.postMessage({ id, text, speaker })
+    worker.postMessage({ id, text, speaker, plan })
   })
 }
 export { googleSpeech } from '../../src/googleSpeech.ts'
