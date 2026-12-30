@@ -6,11 +6,11 @@ colorTo: blue
 sdk: static
 app_file: index.html
 pinned: false
-short_description: Talk or type with six on-device voices
+short_description: Talk or type with eight on-device voices
 ---
 # Voxa Voice Demo
 
-Use **Try voices** to preview six voices without an API key. For chat, choose a device model or use your own Gemini or Vapi credentials. Device models use llama.cpp in your browser and require a one-time download of about 800 MB to 1.1 GB. No personal database is connected. Conversations stay in your current browser profile. Clear them in History on shared devices. Provider keys are held in the tab until reload. Selected cloud providers may receive your conversation and relevant memories, and browser dictation may use an online service. Provider limits and costs apply.
+Use **Try voices** to preview eight voices without an API key. For chat, choose a device model or use your own Gemini or Vapi credentials. Device models use llama.cpp in your browser and require a one-time download of about 800 MB to 1.1 GB. No personal database is connected. Conversations stay in your current browser profile. Clear them in History on shared devices. Provider keys are held in the tab until reload. Selected cloud providers may receive your conversation and relevant memories, and browser dictation may use an online service. Provider limits and costs apply.
 
 For Vapi use only a public client key for this demo's origin. Never enter a private Vapi key. A public key restricted to this public origin can be used by anyone who knows that key. Prefer the key-free device voices on shared computers.
 

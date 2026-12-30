@@ -1,10 +1,14 @@
 """Generate only fixed demonstration phrases with the desktop voice engine."""
 from pathlib import Path
-import wave, urllib.request, json
+import wave, urllib.request, json, sys
 out = Path(__file__).resolve().parent / 'public' / 'samples'
 out.mkdir(exist_ok=True, parents=True)
-for name in ('amy','heart','bella','sarah','maya','priyamvada'):
+for name in ('amy','heart','bella','sarah','maya','priyamvada','nicole','sky'):
+    if sys.argv[1:] and name not in sys.argv[1:]:
+        continue
     text = 'नमस्ते। मैं वॉक्सा हूँ। आज आपका दिन कैसा रहा?' if name=='priyamvada' else "Hey there! I'm Voxa. How's your day going?"
+    if name in ('nicole', 'sky'):
+        text = "Hey, it's good to hear from you. How's your day going so far?"
     request=urllib.request.Request('http://127.0.0.1:4318/speak',data=json.dumps(dict(text=text,speaker=name)).encode(),headers={'Content-Type':'application/json','X-Voxa':'1','Origin':'http://127.0.0.1:4317'})
     with urllib.request.urlopen(request,timeout=60) as r:
         pcm=r.read()

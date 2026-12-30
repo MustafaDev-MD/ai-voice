@@ -14,7 +14,7 @@ KokoroTTS.from_pretrained=async (id,opts)=>load(id,{...opts,device:'cpu'})
 env.useBrowserCache=false
 env.backends.onnx.wasm??={}
 await import('../src/voice-worker.ts')
-for(const speaker of ['maya','heart','bella','sarah']){
+for(const speaker of ['maya','heart','bella','sarah','nicole','sky']){
  const res=await new Promise(resolve=>{global.postMessage=resolve;global.onmessage({data:{speaker,text:'Your coffee is ready.',id:1}})})
  assert.equal(res.error,undefined)
  assert.ok(res.bytes.byteLength>24000)

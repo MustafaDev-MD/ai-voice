@@ -7,10 +7,13 @@ export class PhraseStream {
     this.buffer = ''
     this.first = true
   }
-  push(token: string, finish = false) {
+  push(token: string, finish = false, speaker = '') {
+    // Give the conversational voices enough context for the pitch of a whole clause.
+    const connected = speaker === 'nicole' || speaker === 'sky'
     this.buffer += token
     const ready: string[] = []
     while (this.buffer) {
+      const limit = connected ? (this.first ? 14 : 22) : (this.first ? 5 : 11)
       let count = 0,
         end = 0
       for (const match of this.buffer.matchAll(/\S+\s+/gu)) {
@@ -20,8 +23,8 @@ export class PhraseStream {
         const abbreviation = /^(?:Mr|Mrs|Ms|Dr|St|Prof|etc|[A-Z]|(?:[A-Za-z]\.)+[A-Za-z])\.$/i.test(word)
         if (
           (/[.!?।؟]["’”')]*$/u.test(word) && !abbreviation) ||
-          (count >= 3 && /[,،;:]$/.test(word)) ||
-          (count >= (this.first ? 5 : 11) && !abbreviation && !finish) ||
+          (count >= (connected ? 5 : 3) && /[,،;:]$/.test(word)) ||
+          (count >= limit && !abbreviation && !finish) ||
           i > 350
         ) {
           end = i

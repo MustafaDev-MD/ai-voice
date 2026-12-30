@@ -1,0 +1,78 @@
+name: Test and publish Voxa
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voxa-production
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository == 'MustafaDev-MD/ai-voice'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check desktop speech and playback
+        run: |
+          npm ci --ignore-scripts --no-audit
+          npm run build
+          npm test
+      - name: Build and check both web apps
+        working-directory: voxa-hf
+        run: |
+          npm ci --ignore-scripts --no-audit
+          npm run build
+          npm run demo
+          npm test
+          python3 release.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sites
+          path: |
+            voxa-hf/dist/
+            voxa-hf/dist-demo/
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.repository == 'MustafaDev-MD/ai-voice' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      id-token: write
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - space: voxa-voice-demo
+            folder: dist-demo
+          - space: voxa-personal
+            folder: dist
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sites
+          path: release
+      - name: Publish ${{ matrix.space }}
+        uses: huggingface/hub-sync@0a256d5f9129c1073dcd6ed93daf1a501cf98462 # v0.4.0
+        with:
+          github_repo_id: ${{ github.repository }}
+          huggingface_repo_id: M-Mustafa-57/${{ matrix.space }}
+          repo_type: space
+          space_sdk: static
+          trusted_publishing: true
+          subdirectory: release/${{ matrix.folder }}
+          delete_removed: false

@@ -41,11 +41,12 @@ async function american(text: string, speaker: string) {
     const out = await kokoro.model({
       input_ids: ids,
       style: new Tensor('float32', style.slice(start, start + 256), [1, 256]),
-      speed: new Tensor('float32', [speaker === 'maya' ? 1.04 : 1], [1]),
+      speed: new Tensor('float32', [speaker === 'maya' ? 1.04 : speaker === 'nicole' ? 0.98 : 1], [1]),
     })
     return out.waveform.data as Float32Array
   }
-  return (await kokoro.generate(speaker === 'maya' ? text.replace(/\bVoxa\b/gi, 'Vocksa') : text, {
+  if (['maya', 'nicole', 'sky'].includes(speaker)) text = text.replace(/\bVoxa\b/gi, 'Vocksa')
+  return (await kokoro.generate(text, {
     voice: 'af_heart',
   })) as Float32Array
 }

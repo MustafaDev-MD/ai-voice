@@ -8,6 +8,8 @@ const tones: Record<string, string> = {
   heart: 'Gentle',
   bella: 'Bright',
   sarah: 'Relaxed',
+  nicole: 'Soft',
+  sky: 'Light',
   priyamvada: 'Hindi',
 }
 export function VoiceGallery({
@@ -77,7 +79,7 @@ export function VoiceGallery({
     <Dialog title="Try voices" close={close}>
       <div className="settingsBody">
         <p className="help">
-          Tap a voice to hear a sample. All six work with Gemini and the on-device models.
+          Tap a voice to hear a sample. All eight work with Gemini and the on-device models.
         </p>
         <div className="voice-list">
           {Object.entries(localNames).map(([id, name]) => (

@@ -26,7 +26,7 @@ Timer ke saath dikhne wala number pehli awaaz tak ka approximate waqt hai. Pehle
 ## Is PC par local setup
 
 - **Settings → Ollama** mein Gemma 3 1B aur Qwen3 1.7B available hain. Tez English replies ke liye Gemma 3 1B aur Amy chun sakte hain. **Play sample** se awaaz sun kar setting save karein. Cloud key ki zaroorat nahi hai.
-- **Amy** tez American English option hai. **Heart, Bella aur Sarah** [Kokoro](https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_0.html) ki US voices hain. **Priyamvada** Hindi voice hai. Auto mode mein English ke liye Amy, Hindi aur Hinglish ke liye Priyamvada select hoti hai. Urdu ke liye matching female system voice chahiye.
+- **Amy** tez American English option hai. **Heart, Bella, Sarah, Nicole aur Sky** [Kokoro](https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_0.html) ki US voices hain. **Priyamvada** Hindi voice hai. Auto mode mein English ke liye Amy, Hindi aur Hinglish ke liye Priyamvada select hoti hai. Urdu ke liye matching female system voice chahiye.
 - Python 3.14, Sherpa-ONNX aur NumPy local audio banate hain. Amy aur Priyamvada Piper models hain. Inke model cards aur Kokoro ka license `runtime` mein rakhe hain. Priyamvada ke training data ka license non-commercial hai. Native Gemini apni audio stream karta hai. Gemini mein local voice select karne par Python uska transcript padhta hai. Yeh preference isi browser mein rehti hai.
 - Windows launcher portable Ollama ko `127.0.0.1:11434` aur Python voice service ko `127.0.0.1:4318` par start karta hai. App `127.0.0.1:4317` par khulti hai. `runtime` ke models aur Python environment D drive par hain aur Git mein include nahi hain. Is folder ko delete karne se local models hat jaayenge. Python packages `server/requirements.txt` mein hain.
 - Speed PC load, model, speech recognition, network aur context par depend karti hai. 2–3 second pehle audio ka target hai. Cold start mein zyada time lag sakta hai.
@@ -77,4 +77,10 @@ npm.cmd start
 ```
 
 Server sirf IPv4 loopback par sunta hai. Isse public network par expose na karein. Server console mein Ctrl+C se band hota hai. Source files edit karne ke baad build dobara chalaayein aur server restart karein. Automated tests isolated SQLite databases, synthetic audio packets aur simulated provider responses use karte hain. Live calls ke liye apna setup chahiye.
+
+## Online release
+
+Web app ka code `voxa-hf/src` mein hai. [Public demo](https://m-mustafa-57-voxa-voice-demo.static.hf.space/) mein **Try voices** se sabhi aath samples sun sakte hain. Nicole ka tone soft hai aur Sky ka halka hai. Dono poore phrases bolti hain. Chat history isi browser mein rehti hai.
+
+`MustafaDev-MD/ai-voice` ke `main` par push karne se [GitHub Actions](https://github.com/MustafaDev-MD/ai-voice/actions/workflows/deploy.yml) tests ke baad dono web builds alag Hugging Face Spaces par publish karta hai. Publish job OIDC use karti hai. API keys, history aur database files Git mein na daalein. Private Neon function aur database migrations alag deploy hote hain. Desktop code ke changes ke liye local build bhi chalayein.
 

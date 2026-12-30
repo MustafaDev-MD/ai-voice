@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1] / "runtime"
 EN = ROOT / "kokoro-multi-lang-v1_0"
 HI = ROOT / "vits-piper-hi_IN-priyamvada-medium"
 AMY = ROOT / "vits-piper-en_US-amy-medium"
-SPEAKERS = {"maya": 11, "heart": 3, "bella": 2, "sarah": 9, "priyamvada": 0, "amy": 0}
+SPEAKERS = {"maya": 11, "heart": 3, "bella": 2, "sarah": 9, "nicole": 6, "sky": 10,
+            "priyamvada": 0, "amy": 0}
 PORT = 4318
 APP_PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 4317
 ORIGINS = {f"http://127.0.0.1:{APP_PORT}", f"http://localhost:{APP_PORT}"}
@@ -85,9 +86,9 @@ def synthesize(text: str, speaker: str):
         clean = re.sub(r"\bVoxa\b", "वॉक्सा", clean, flags=re.I)
     if not clean or not any(c.isalnum() for c in clean):
         raise ValueError("Missing speech text")
-    if speaker == "maya":
+    if speaker in ("maya", "nicole", "sky"):
         clean = re.sub(r"\bVoxa\b", "Vocksa", clean, flags=re.I)
-    speed = 1.04 if speaker == "maya" else 1.03 if lang == "hi" else 1.0
+    speed = {"maya": 1.04, "nicole": 0.98, "priyamvada": 1.03}.get(speaker, 1.0)
     with lock:
         audio = engine(lang).generate(clean, sid=SPEAKERS[speaker], speed=speed)
     # Keep the entire phoneme tail. Only reduce excessive padding between phrases.

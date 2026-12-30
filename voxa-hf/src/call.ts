@@ -459,7 +459,7 @@ export class Call {
       }
       return
     }
-    for (const text of this.phrases.push(token, finish)) {
+    for (const text of this.phrases.push(token, finish, localVoice(this.cfg))) {
       if (localVoice(this.cfg)) this.speakLocal(text)
       else this.speakBrowser(text)
     }

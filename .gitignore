@@ -8,5 +8,13 @@ data/
 .qa/
 voxa-hf/dist-demo/
 voxa-hf/public/engines/
-voxa-hf/public/samples/
+voxa-hf/public/samples/*
+!voxa-hf/public/samples/amy.wav
+!voxa-hf/public/samples/heart.wav
+!voxa-hf/public/samples/bella.wav
+!voxa-hf/public/samples/sarah.wav
+!voxa-hf/public/samples/maya.wav
+!voxa-hf/public/samples/priyamvada.wav
+!voxa-hf/public/samples/nicole.wav
+!voxa-hf/public/samples/sky.wav
 __pycache__/

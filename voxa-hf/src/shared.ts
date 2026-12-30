@@ -131,6 +131,8 @@ export const localNames: Record<string, string> = {
   heart: 'Heart',
   bella: 'Bella',
   sarah: 'Sarah',
+  nicole: 'Nicole',
+  sky: 'Sky',
   priyamvada: 'Priyamvada',
 }
 export function sharedVoice(provider: 'gemini' | 'ollama') {
